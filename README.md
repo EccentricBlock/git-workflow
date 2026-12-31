@@ -21,11 +21,11 @@ One skill for Git, owned worktrees, and the collaboration layer of GitHub (`gh`,
 | Path | Purpose |
 | --- | --- |
 | SKILL.md | Router: detection, forge table and shared rules |
-| references/git/ | Commits, publishing, worktrees, conflicts, integration, recovery |
-| references/shared/ | Safety rules, command conventions, review method, helper contracts, troubleshooting |
+| references/git/ | Everyday Git, commit messages, rebase, conflicts, history, worktree helper |
+| references/shared/ | Command conventions, review method, messages, helper contracts, troubleshooting |
 | references/github/, references/gitlab/ | The same six topics with identical section headings |
 | scripts/ | `forge.py` bounded reads and offline checks, `worktrees.py` local lifecycle, installer |
-| template/CHANGE_REQUEST.md | Pull and merge request description |
+| template/ | Pull and merge request description; bug, feature, task and minimal issue bodies |
 | assets/ | Static GraphQL operations, policy and check-plan examples |
 | tests/ | Real-Git, stub-CLI, fixture and guidance contracts |
 | [docs/architecture.md](docs/architecture.md) | Components, data flows and boundaries |

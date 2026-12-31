@@ -179,6 +179,52 @@ class GuidanceTests(unittest.TestCase):
         self.assertIn("Optional:", text)
         self.assertFalse((ROOT / "assets/mr-description.md").exists())
 
+    def test_issue_templates_are_routed_and_placeholders_detectable(self):
+        runtime = (ROOT / "SKILL.md").read_text() + (
+            ROOT / "references/shared/messages.md"
+        ).read_text()
+        templates = sorted((ROOT / "template").rglob("*.md"))
+        self.assertEqual(len(templates), 5)
+        for path in templates:
+            self.assertIn(path.relative_to(ROOT).as_posix(), runtime, path)
+            self.assertIn("{{", path.read_text(), path)
+        check = next(x for x in lines(ROOT / "references/shared/messages.md", "grep -nE"))
+        with tempfile.TemporaryDirectory() as d:
+            body = Path(d) / "body.md"
+            for text, clean in (
+                ("- {{value}}\n", False),
+                ("<!-- note -->\n", False),
+                ("- [ ] done, see [docs](u) [SECT-1]\n", True),
+            ):
+                body.write_text(text)
+                r = subprocess.run(
+                    ["bash", "-c", check], env={**os.environ, "RUN": d}, capture_output=True
+                )
+                self.assertEqual(r.returncode, 1 if clean else 0, text)
+
+    def test_every_example_variable_is_assigned_or_has_a_stated_source(self):
+        assigned, used = set(), set()
+        for path in RUNTIME:
+            for block in fences(path):
+                assigned |= set(re.findall(r"(?:^|[\s;(])([A-Z_][A-Z0-9_]*)=", block, re.M))
+                used |= set(re.findall(r"\$\{?([A-Z_][A-Z0-9_]*)", block))
+        conventions = (ROOT / "references/shared/command-conventions.md").read_text()
+        table = conventions.split("## Variable sources", 1)[1].split("\n## ", 1)[0]
+        documented = set(re.findall(r"`([A-Z_][A-Z0-9_]*)`", table))
+        environment = {"HOME", "XDG_STATE_HOME", "XDG_CONFIG_HOME"}  # Set by the system.
+        self.assertEqual(sorted(used - assigned - documented - environment), [])
+
+    def test_project_reads_never_print_the_whole_response(self):
+        """Project, group and repository objects can carry tokens."""
+        whole = re.compile(r'GET "(?:(?:projects|groups|repos)/(?:\$[A-Z_]+|\$\(.*?\)))"')
+        for path in RUNTIME:
+            for block in fences(path):
+                for line in block.splitlines():
+                    match = whole.search(line)
+                    if match:
+                        rest = line[match.end() :]
+                        self.assertTrue("--jq" in rest or "| jq '{" in rest, (path, line))
+
     def test_comment_json_preserves_untrusted_literal_text(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "body.md"
@@ -406,6 +452,163 @@ class GuidanceTests(unittest.TestCase):
                 self.assertEqual(r.returncode == 0, ok)
                 if ok:
                     self.assertEqual(r.stdout.strip(), "failed")
+
+
+class RebaseGuidance(unittest.TestCase):
+    """Run the documented rebase procedure against a real published branch."""
+
+    def test_documented_rebase_with_a_conflict(self):
+        blocks = fences(ROOT / "references/git/rebase.md")
+        inspect, record, published, rebase, _, conflicts, verify, publish = blocks
+        with tempfile.TemporaryDirectory() as d:
+            env = {
+                k: v
+                for k, v in os.environ.items()
+                if not k.startswith("GIT_") and k not in ("EDITOR", "VISUAL")
+            }
+            env.update(
+                GIT_CONFIG_GLOBAL="/dev/null",
+                GIT_CONFIG_NOSYSTEM="1",
+                GIT_AUTHOR_NAME="a",
+                GIT_AUTHOR_EMAIL="a@example.invalid",
+                GIT_COMMITTER_NAME="a",
+                GIT_COMMITTER_EMAIL="a@example.invalid",
+                TERM="dumb",
+                REPO=d + "/work",
+            )
+            setup = """
+              git init -q --bare -b trunk remote.git
+              git clone -q remote.git work 2>/dev/null
+              cd work
+              mkdir src
+              echo base > src/example.py && git add . && git commit -qm 'chore: base'
+              git push -q origin HEAD:trunk
+              git switch -qc feat/SECT-1-topic
+              echo topic > src/example.py && git commit -qam 'feat: topic [SECT-1]'
+              git push -q origin HEAD
+              git switch -q trunk 2>/dev/null || git switch -qc trunk origin/trunk
+              echo moved > src/example.py && git commit -qam 'fix: moved'
+              git push -q origin trunk
+              git switch -q feat/SECT-1-topic
+              git config rebase.autoStash true
+              git config rebase.updateRefs true
+            """
+            script = "\n".join(
+                [
+                    "set -euo pipefail",
+                    setup,
+                    'cd "$REPO"',
+                    inspect.replace("BASE=main", "BASE=trunk"),
+                    record,
+                    published,
+                    "if " + rebase.strip() + '; then echo "expected a conflict"; exit 9; fi',
+                    'echo resolved > "$REPO/src/example.py"',
+                    conflicts,
+                    verify,
+                    publish,
+                    'test "$(git -C "$REPO" ls-remote origin refs/heads/feat/SECT-1-topic'
+                    ' | cut -f1)" = "$(git -C "$REPO" rev-parse HEAD)"',
+                    'git -C "$REPO" log -1 --format=%s',
+                    'git -C "$REPO" rev-parse "refs/git-workflows/recovery/rebase/$OLD_HEAD"',
+                ]
+            )
+            result = subprocess.run(
+                ["bash", "-c", script], cwd=d, env=env, capture_output=True, text=True
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("feat: topic [SECT-1]", result.stdout)
+
+
+class HistoryGuidance(unittest.TestCase):
+    """Run the documented history edits without a terminal or editor."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.repo = self.temp.name + "/repo"
+        self.env = {
+            k: v
+            for k, v in os.environ.items()
+            if not k.startswith("GIT_") and k not in ("EDITOR", "VISUAL")
+        }
+        self.env.update(
+            GIT_CONFIG_GLOBAL="/dev/null",
+            GIT_CONFIG_NOSYSTEM="1",
+            GIT_AUTHOR_NAME="a",
+            GIT_AUTHOR_EMAIL="a@example.invalid",
+            GIT_COMMITTER_NAME="a",
+            GIT_COMMITTER_EMAIL="a@example.invalid",
+            TERM="dumb",
+            REPO=self.repo,
+            RUN=self.temp.name,
+        )
+        self.sh(
+            'git init -q -b main "$REPO"; cd "$REPO"; '
+            "for f in base one two; do echo $f > $f; git add $f; "
+            'git commit -qm "feat: $f [S-1]"; done',
+            cwd=self.temp.name,
+        )
+        self.env.update(
+            BASE_OID=self.sh("git rev-parse HEAD~2"), COMMIT_OID=self.sh("git rev-parse HEAD~1")
+        )
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def sh(self, script, cwd=None):
+        result = subprocess.run(
+            ["bash", "-euo", "pipefail", "-c", script],
+            cwd=cwd or self.repo,
+            env=self.env,
+            capture_output=True,
+            text=True,
+            stdin=subprocess.DEVNULL,
+        )
+        self.assertEqual(result.returncode, 0, script + result.stderr)
+        return result.stdout.strip()
+
+    def documented(self, *needles):
+        found = [
+            line
+            for block in fences(ROOT / "references/git/history.md")
+            for line in block.splitlines()
+            if all(n in line for n in needles) and not line.startswith("#")
+        ]
+        self.assertTrue(found, needles)
+        return found[0]
+
+    def subjects(self):
+        return self.sh('git log --format=%s "$BASE_OID..HEAD"').splitlines()
+
+    def test_fixup_an_older_commit(self):
+        self.sh("echo fixed > one; git add one")
+        self.sh(self.documented("commit --fixup"))
+        self.sh(self.documented("rebase -i --autosquash"))
+        self.assertEqual(self.subjects(), ["feat: two [S-1]", "feat: one [S-1]"])
+        self.assertEqual(self.sh("git show HEAD~1:one"), "fixed")
+
+    def test_reword_an_older_commit(self):
+        Path(self.temp.name, "amend.txt").write_text(
+            "amend! feat: one [S-1]\n\nfeat: first [S-1]\n\n- A bullet.\n"
+        )
+        self.sh(self.documented("commit --allow-empty --only"))
+        self.sh(self.documented("rebase -i --autosquash"))
+        self.assertEqual(self.subjects(), ["feat: two [S-1]", "feat: first [S-1]"])
+
+    def test_drop_and_squash(self):
+        self.sh(self.documented("rebase --onto"))
+        self.assertEqual(self.subjects(), ["feat: two [S-1]"])
+        Path(self.temp.name, "commit.txt").write_text("feat: all [S-1]\n")
+        self.sh(self.documented('reset --soft "$BASE_OID"'))
+        self.sh(self.documented("commit --file"))
+        self.assertEqual(self.subjects(), ["feat: all [S-1]"])
+
+    def test_move_commits_off_the_wrong_branch(self):
+        self.env["WRONG_BASE"] = self.env["BASE_OID"]
+        tip = self.sh("git rev-parse HEAD")
+        for needle in ("branch feat/SECT-123-moved", "reset --keep", "switch feat/SECT-123-moved"):
+            self.sh(self.documented(needle))
+        self.assertEqual(self.sh("git rev-parse HEAD"), tip)
+        self.assertEqual(self.sh("git rev-parse main"), self.env["BASE_OID"])
 
 
 class GitHubGuidance(unittest.TestCase):

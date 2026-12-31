@@ -1,4 +1,4 @@
-# GitLab merge request lifecycle
+# GitLab merge requests
 
 ## Contents
 
@@ -10,124 +10,128 @@
 - [Review and merge commands](#review-and-merge-commands)
 - [Merge queue commands](#merge-queue-commands)
 
-- Read ../shared/reliability-and-security.md before writes. Bind target project + MR IID, source project/branch/SHA and target branch/revision; do not use the global MR ID as IID.
+Creating a simple merge request is in SKILL.md. Writing rules: ../shared/command-conventions.md. Title, body and quick actions: ../shared/messages.md.
 
 ## Inspect
 
-- Read state/draft, diff refs, author/reviewers, merge status, approval rules/state, blocking discussions and exact pipeline. `change-state` provides bounded metadata with merge_readiness not_evaluated; it is not an atomic cross-resource snapshot.
-- Deleted/inaccessible sources, incomplete diffs or unavailable policy block complete assessment. checking/unchecked/preparing or unknown merge states need bounded requery. Never infer readiness from stale has_conflicts=false.
+- `change-state` (../shared/helper-contracts.md) collects state, pipeline jobs and threads in one read.
+- `detailed_merge_status` of `checking`, `unchecked` or `preparing` means ask again shortly.
+- Use the IID (the number shown as `!42`), not the global ID, and the target project.
+
+- To list, read or check out a merge request:
+
+```bash
+glab mr list --repo "https://$H/$PROJECT"
+glab mr view "$I" --repo "https://$H/$PROJECT"
+glab mr checkout "$I" --repo "https://$H/$PROJECT"
+```
+
+- `checkout` switches the current tree; to leave it alone use the detached worktree in review.md.
 
 ## Create or update
 
-- For creation, verify source publication and exact target. Search complete open-MR pages for exact source project/branch and target project/branch. Multiple matches are ambiguous. Reconcile a prior unknown create outcome before another POST.
-
-- Prefer POST projects/SOURCE_ID/merge_requests with explicit source_branch, target_branch, target_project_id, Draft: title and reviewed description. Returned IID belongs to the target; validate fork behavior on the deployment. No atomic source-SHA/idempotency guarantee is implied.
-- The CLI alternative needs probed source/target/fork flags, description-file and draft; --fill can push.
-
-- Verify actual projects/branches/SHA/draft/content after creation. For update/close/ reopen, PUT only requested fields and preserve human content. Re-read before and after; description updates lack generic compare-and-swap. Retargeting, undrafting, reviewer/label changes and deletion need their own scope. Closure is not deletion.
-- A timed-out create/update requires exact actor/content/branch/time reconciliation; one absent read does not prove failure.
+- A description or comment line starting with `/` (`/merge`, `/close`, `/label`) runs as a command when posted. Put it in a code block unless that action was asked for.
+- Open it ready for review. Use a draft (`Draft:` title) only when the user or project asks.
+- Look for an open merge request with the same source and target first, and update it.
+- Fork: create through the source project with `target_project_id` set, or `glab mr create --head`. Never use `--fill`; it can push.
+- Change only the fields asked for and keep what people wrote. Closing is not deleting.
 
 ## Approval and merge
 
-- Approve only with explicit independent reviewer authority for the current diff. Different actor/author IDs alone do not prove independence; never approve work this agent produced. Pin full SHA with approve/API sha; re-review after changes. Read reset/rule behavior.
-- Unapprove is separately scoped and verified afterward.
+- Before merging, read the request again: it is open, not a draft, targets the expected branch, has the required approvals, no unresolved blocking threads, and CI passes on its current head (SKILL.md).
+- Marking a draft ready can request reviews and start checks. Re-read afterwards, and do not merge while a requested review or check is still pending unless the user says to.
+- Where no approval is required, your own tests on the current head are enough for a requested merge; say which commits nobody else reviewed.
+- Merge with the head SHA you checked. If something is unmet or unreadable, report it; never bypass it without being told to.
+- For a squash, set the commit title (commit format) and a bulleted message yourself, or the forge composes them and the ticket is not last.
+- Auto-merge, merge queue and merge train are queued, not merged. Read the result later.
+- Afterwards confirm the merged state and result commit. Branch cleanup: everyday.md; after a squash, `git branch -d` refuses.
 
-- Before merging require authorized action, reviewed source SHA, intended target, open/non-draft state, approvals, resolved blocking threads, correct pipeline mode, all mandatory jobs/downstreams and protection/strategy policy. Missing evidence blocks. Local validation alone cannot satisfy these gates.
-
-- For immediate merge, prefer explicit API fields: sha, auto_merge=false, squash set to the verified policy, and should_remove_source_branch=false unless deletion is authorized. Inspect existing should_remove_source_branch/force_remove_source_branch and project settings first.
-- Omitting a CLI flag does not establish retention; verify the deployment honors the selected behavior or stop. Probe API/CLI support. CLI --auto-merge=false and --sha address timing/source identity, not every default. Never silently change the merge strategy or bypass a configured train.
-
-- For requested auto-merge/trains, record queued state and bounded follow-up; success means actual integration only after verification. New commits need fresh approval/ CI evidence.
-- Source SHA does not pin a moving target; use the integration authority and validated server queue semantics when that guarantee is required.
-
-- Verify merged state, actual merge/squash commit and branch retention. Read `squash_on_merge`, not the MR's `squash` flag, to know whether the merge squashed (the project setting can override the flag); a `squash_commit_sha` equal to the MR head is a one-commit squash that kept the reviewed commit, and a `merge_commit_sha` equal to the MR head is a fast-forward. On timeout, inspect MR/history; report unknown if unresolved. Revert/cancel is a new authorized action, not automatic rollback. Use the integration reference to bind local candidate evidence to the actual server source/target and merge method.
+- Approve only when the user asks. Never approve changes you wrote, even from another account. Pass the reviewed `sha`.
+- Set `auto_merge` to false for an immediate merge and `should_remove_source_branch` to false unless deletion was asked for. The merge request's `force_remove_source_branch` can still delete it: check first.
+- A project that requires merge trains must use the train.
+- `squash_on_merge` (not `squash`) says whether a merge squashes. A `merge_commit_sha` equal to the head is a fast-forward.
 
 ## Read and create commands
 
-- Use ../shared/command-conventions.md for private files, bounds and verified variables.
-- Prefer the repository's required `.gitlab/merge_request_templates/` template. Otherwise copy the bundled template, fill required sections, include applicable optional sections and remove instructions.
-- Keep source project `SOURCE_P` distinct from target `P`. `I` is the IID returned in the target project.
-
 ```bash
-glab api --hostname "$H" --method GET "projects/$P/merge_requests" --raw-field state=opened --raw-field source_branch="$SOURCE_BRANCH" --raw-field target_branch="$TARGET_BRANCH" --field per_page=100 --field page=1
-glab api --hostname "$H" --method GET "projects/$P/merge_requests/$I" > "$RUN/mr-before.json"
-glab api --hostname "$H" --method GET "projects/$P/merge_requests/$I/versions" --field per_page=100 --field page=1
-glab api --hostname "$H" --method GET "projects/$P/merge_requests/$I/versions/$VERSION_ID"
-glab api --hostname "$H" --method GET "projects/$P/merge_requests/$I/diffs" --field per_page=100 --field page=1
+glab api --hostname "$H" --method GET "projects/$P/merge_requests" --raw-field state=opened --raw-field source_branch="$SOURCE_BRANCH" | jq 'map({iid, title, draft, target_branch})'
+glab api --hostname "$H" --method GET "projects/$P/merge_requests/$I" | jq '{iid, state, draft, sha, detailed_merge_status, source_branch, target_branch, squash_on_merge, force_remove_source_branch, pipeline: .head_pipeline.status}' > "$RUN/mr-before.json"
+glab api --hostname "$H" --method GET "projects/$P/merge_requests/$I/versions" --field per_page=100 --field page=1 | jq 'map({id, head_commit_sha})'
+glab api --hostname "$H" --method GET "projects/$P/merge_requests/$I/versions/$VERSION_ID" | jq '.diffs | map({old_path, new_path})'
+glab api --hostname "$H" --method GET "projects/$P/merge_requests/$I/diffs" --field per_page=100 --field page=1 | jq 'map({old_path, new_path, too_large})'
 cp "$SKILL/template/CHANGE_REQUEST.md" "$RUN/mr-description.md"
-# Edit/review the copied file before constructing the request:
-jq -n --arg source "$SOURCE_BRANCH" --arg target "$TARGET_BRANCH" --argjson target_id "$P" --arg title 'Draft: Reject expired tokens' --rawfile description "$RUN/mr-description.md" '{source_branch:$source,target_branch:$target,target_project_id:$target_id,title:$title,description:$description}' > "$RUN/create-mr.json"
-glab api --hostname "$H" --method POST "projects/$SOURCE_P/merge_requests" --input "$RUN/create-mr.json" > "$RUN/created-mr.json"
+# Fill it in, then build the request (the API route, for forks or exact fields):
+jq -n --arg source "$SOURCE_BRANCH" --arg target "$TARGET_BRANCH" --argjson target_id "$P" --arg title 'fix(auth): reject expired tokens [SECT-123]' --rawfile description "$RUN/mr-description.md" '{source_branch:$source,target_branch:$target,target_project_id:$target_id,title:$title,description:$description}' > "$RUN/create-mr.json"
+glab api --hostname "$H" --method POST "projects/$SOURCE_P/merge_requests" --input "$RUN/create-mr.json" | jq '{iid, web_url, draft}'
+glab mr create --repo "https://$H/$PROJECT" --head "https://$H/$SOURCE_PROJECT" --source-branch "$SOURCE_BRANCH" --target-branch "$TARGET_BRANCH" --title 'fix(auth): reject expired tokens [SECT-123]' --description-file "$RUN/mr-description.md" --push=false --yes
 ```
-
-- Enumerate matching MR pages before creating; compare source project ID as well as branch names. Duplicate candidates require resolution.
-- CLI alternative for a published source branch, after verifying installed support and exact repositories:
-
-```bash
-glab mr create --repo "https://$H/$PROJECT" --head "https://$H/$SOURCE_PROJECT" --source-branch "$SOURCE_BRANCH" --target-branch "$TARGET_BRANCH" --title 'Reject expired tokens' --description-file "$RUN/mr-description.md" --draft --push=false --yes
-```
-
-- Do not add `--push` or `--fill` as a convenience: publication has its own identity/ref checks.
 
 ## Modify and state commands
 
-- Build each body from the requested delta. These are alternatives; do not run every example.
-- For description changes, compare the latest human content with the captured before-state before replacing it.
-
 ```bash
 jq -n --rawfile description "$RUN/mr-description.md" '{description:$description}' > "$RUN/update-mr.json"
-glab api --hostname "$H" --method PUT "projects/$P/merge_requests/$I" --input "$RUN/update-mr.json"
-glab api --hostname "$H" --method PUT "projects/$P/merge_requests/$I" --raw-field state_event=close
-glab api --hostname "$H" --method PUT "projects/$P/merge_requests/$I" --raw-field state_event=reopen
-# Retarget only after source/target policy and review consequences are checked:
-glab api --hostname "$H" --method PUT "projects/$P/merge_requests/$I" --raw-field target_branch="$TARGET_BRANCH"
-# Draft/ready by reviewed title; do not discard the existing title text:
-glab api --hostname "$H" --method PUT "projects/$P/merge_requests/$I" --raw-field title='Draft: Reject expired tokens'
-glab api --hostname "$H" --method PUT "projects/$P/merge_requests/$I" --raw-field title='Reject expired tokens'
-# Exact reviewer/assignee arrays replace their lists; preserve other people:
+glab api --hostname "$H" --method PUT "projects/$P/merge_requests/$I" --input "$RUN/update-mr.json" | jq '{iid}'
+glab api --hostname "$H" --method PUT "projects/$P/merge_requests/$I" --raw-field state_event=close | jq '{iid, state}'
+glab api --hostname "$H" --method PUT "projects/$P/merge_requests/$I" --raw-field state_event=reopen | jq '{iid, state}'
+glab api --hostname "$H" --method PUT "projects/$P/merge_requests/$I" --raw-field target_branch="$TARGET_BRANCH" | jq '{iid, target_branch}'
+# Draft or ready is set by the title prefix; keep the rest of the title:
+glab api --hostname "$H" --method PUT "projects/$P/merge_requests/$I" --raw-field title='Draft: fix(auth): reject expired tokens [SECT-123]' | jq '{iid, draft}'
+glab api --hostname "$H" --method PUT "projects/$P/merge_requests/$I" --raw-field title='fix(auth): reject expired tokens [SECT-123]' | jq '{iid, draft}'
+# reviewer_ids and assignee_ids replace the whole list, so include existing people:
 printf '%s\n' '{"reviewer_ids":[7],"assignee_ids":[8],"add_labels":"security","remove_labels":"needs-triage"}' > "$RUN/mr-metadata.json"
-glab api --hostname "$H" --method PUT "projects/$P/merge_requests/$I" --input "$RUN/mr-metadata.json"
-glab api --hostname "$H" --method GET "projects/$P/merge_requests/$I"
-# MR deletion is a separate irreversible action, not closure:
+glab api --hostname "$H" --method PUT "projects/$P/merge_requests/$I" --input "$RUN/mr-metadata.json" | jq '{iid, labels}'
+```
+
+- Deleting a merge request is irreversible; only when asked:
+
+```bash
 glab api --hostname "$H" --method DELETE "projects/$P/merge_requests/$I"
 ```
 
 ## Review and merge commands
 
 ```bash
-glab api --hostname "$H" --method GET "projects/$P/merge_requests/$I/approval_rules"
-glab api --hostname "$H" --method GET "projects/$P/merge_requests/$I/approval_state"
-glab api --hostname "$H" --method GET "projects/$P/merge_requests/$I/approvals"
-glab api --hostname "$H" --method POST "projects/$P/merge_requests/$I/approve" --raw-field sha="$HEAD_OID"
-glab api --hostname "$H" --method POST "projects/$P/merge_requests/$I/unapprove"
-glab api --hostname "$H" --method PUT "projects/$P/merge_requests/$I/rebase"
-glab api --hostname "$H" --method GET "projects/$P/merge_requests/$I" --field include_rebase_in_progress=true
+glab api --hostname "$H" --method GET "projects/$P/merge_requests/$I/approval_rules" | jq 'map({name, approvals_required})'
+glab api --hostname "$H" --method GET "projects/$P/merge_requests/$I/approval_state" | jq '.rules | map({name, approved})'
+glab api --hostname "$H" --method GET "projects/$P/merge_requests/$I/approvals" | jq '{approved, approvals_left}'
 ```
 
-- Rebase submission is not completion. Poll with a deadline until `rebase_in_progress` is false, inspect `merge_error` and new SHA, then fetch/review/test the rewritten source.
-- Set `SQUASH` to literal `true` or `false` from the verified project policy. The examples retain the source branch; change that only under deletion scope.
+```bash
+glab api --hostname "$H" --method POST "projects/$P/merge_requests/$I/approve" --raw-field sha="$HEAD_OID"
+glab api --hostname "$H" --method POST "projects/$P/merge_requests/$I/unapprove"
+```
 
 ```bash
-jq -n --arg sha "$HEAD_OID" --argjson squash "$SQUASH" '{sha:$sha,auto_merge:false,squash:$squash,should_remove_source_branch:false}' > "$RUN/merge.json"
-glab api --hostname "$H" --method PUT "projects/$P/merge_requests/$I/merge" --input "$RUN/merge.json"
-# Authorized auto-merge alternative; queued is not merged:
+# Rebases the published source branch and can reset approvals; needs permission to rewrite.
+glab api --hostname "$H" --method PUT "projects/$P/merge_requests/$I/rebase"
+glab api --hostname "$H" --method GET "projects/$P/merge_requests/$I" --field include_rebase_in_progress=true | jq '{rebase_in_progress, merge_error, sha}'
+```
+
+```bash
+# SQUASH is true or false; add squash_commit_message when squashing:
+jq -n --arg sha "$HEAD_OID" --argjson squash "$SQUASH" --rawfile message "$RUN/body.md" '{sha:$sha,auto_merge:false,squash:$squash,squash_commit_message:$message,should_remove_source_branch:false}' > "$RUN/merge.json"
+glab api --hostname "$H" --method PUT "projects/$P/merge_requests/$I/merge" --input "$RUN/merge.json" | jq '{state, merge_commit_sha, squash_commit_sha}'
+```
+
+```bash
+# Auto-merge MERGES AT ONCE if no pipeline or check is pending. Use it only with permission
+# to merge and after every check above:
 jq '.auto_merge=true' "$RUN/merge.json" > "$RUN/auto-merge.json"
-glab api --hostname "$H" --method PUT "projects/$P/merge_requests/$I/merge" --input "$RUN/auto-merge.json"
-# Cancel a pending auto-merge under matching scope:
+glab api --hostname "$H" --method PUT "projects/$P/merge_requests/$I/merge" --input "$RUN/auto-merge.json" | jq '{state}'
 glab api --hostname "$H" --method POST "projects/$P/merge_requests/$I/cancel_merge_when_pipeline_succeeds"
-glab api --hostname "$H" --method GET "projects/$P/merge_requests/$I"
 ```
 
 ## Merge queue commands
 
-- For projects requiring merge trains, use the train workflow below instead of bypassing it. Verify deployment support and project train policy first.
+- GitLab's queue is the merge train; it tests each request on top of those ahead. It takes no source-branch option, so `force_remove_source_branch` applies: if true and deletion was not asked for, set `remove_source_branch` to false first.
 
 ```bash
-glab api --hostname "$H" --method GET "projects/$P/merge_trains" --field per_page=100 --field page=1
+glab api --hostname "$H" --method GET "projects/$P/merge_trains" --field per_page=100 --field page=1 | jq 'map({id, status, iid: .merge_request.iid})'
 glab api --hostname "$H" --method POST "projects/$P/merge_trains/merge_requests/$I" --raw-field sha="$HEAD_OID" --field auto_merge=false --field squash="$SQUASH"
-glab api --hostname "$H" --method GET "projects/$P/merge_trains/merge_requests/$I"
-glab api --hostname "$H" --method POST "projects/$P/merge_requests/$I/cancel_merge_when_pipeline_succeeds"
+glab api --hostname "$H" --method GET "projects/$P/merge_trains/merge_requests/$I" | jq '{status}'
 ```
 
-- Verify queue membership, tested revisions and eventual integration. Removing a train entry is a separate cancellation action.
-- After merge, read the MR, actual merge/squash commit and source branch state. A 404 alone can mean permission loss; do not infer deletion or success without the surrounding evidence.
+```bash
+# Remove from the train:
+glab api --hostname "$H" --method POST "projects/$P/merge_requests/$I/cancel_merge_when_pipeline_succeeds"
+```

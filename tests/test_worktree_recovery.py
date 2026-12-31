@@ -58,13 +58,13 @@ class Recovery(Repositories):
             "owner",
             "task",
             "integration/candidate",
-            str(self.base / "candidate"),
+            str(self.trees / "candidate"),
             self.head(),
             "refs/heads/main",
             "candidate",
             {
                 "source_ref": "refs/heads/topic",
-                "source_oid": self.head(self.base / "worker"),
+                "source_oid": self.head(self.trees / "worker"),
                 "target_ref": "refs/heads/main",
                 "target_oid": self.head(),
                 "strategy": "ort-merge-commit",
@@ -78,7 +78,7 @@ class Recovery(Repositories):
             return original(m, *args, **kwargs)
 
         with patch.object(self.store, "finish", crash), self.assertRaises(OSError):
-            self.store.sync("candidate", "owner", self.head(self.base / "worker"), self.head())
+            self.store.sync("candidate", "owner", self.head(self.trees / "worker"), self.head())
         m = self.store.load("candidate", "owner")
         result = self.store.reconcile("candidate", "owner", m["generation"])
         self.assertEqual(result["manifest"]["state"], "conflicted")
@@ -183,8 +183,6 @@ class Recovery(Repositories):
             "task",
             "--branch",
             "topic",
-            "--path",
-            str(self.base / "worker"),
             "--base-oid",
             self.base_oid,
             "--target-ref",
@@ -230,7 +228,7 @@ class Recovery(Repositories):
             "owner",
             "task",
             "topic",
-            str(self.base / "longhash"),
+            str(repo / ".worktrees/longhash"),
             head,
             "refs/heads/main",
         )
@@ -270,7 +268,7 @@ class Recovery(Repositories):
         self.git("checkout", "main")
         with self.assertRaisesRegex(g.GuardError, "incoming_submodules"):
             self.create(base=incoming)
-        self.assertFalse((self.base / "worker").exists())
+        self.assertFalse((self.trees / "worker").exists())
 
     def test_source_advance_invalidates_validation(self):
         tree, _ = self.topic_commit()
@@ -289,7 +287,7 @@ class Recovery(Repositories):
         self.finish()
         self.store.validate("candidate", "owner", str(self.checks()))
         self.git(
-            "commit", "--amend", "-m", "different reviewed message", repo=self.base / "candidate"
+            "commit", "--amend", "-m", "different reviewed message", repo=self.trees / "candidate"
         )
         with self.assertRaisesRegex(g.GuardError, "validation_stale"):
             self.store.handover("candidate", "owner")
@@ -331,7 +329,7 @@ class ConflictContracts(Repositories):
 
     def test_rename_rename(self):
         self.create()
-        tree = self.base / "worker"
+        tree = self.trees / "worker"
         self.git("mv", "base.txt", "source-name", repo=tree)
         self.git("commit", "-m", "source rename", repo=tree)
         self.git("mv", "base.txt", "target-name")
@@ -342,7 +340,7 @@ class ConflictContracts(Repositories):
 
     def test_rename_delete(self):
         self.create()
-        tree = self.base / "worker"
+        tree = self.trees / "worker"
         self.git("mv", "base.txt", "renamed", repo=tree)
         self.git("commit", "-m", "rename", repo=tree)
         self.git("rm", "base.txt")
@@ -356,7 +354,7 @@ class ConflictContracts(Repositories):
         self.git("commit", "-m", "binary")
         self.base_oid = self.head()
         self.create()
-        tree = self.base / "worker"
+        tree = self.trees / "worker"
         (tree / "binary").write_bytes(b"\x00source")
         self.git("add", "binary", repo=tree)
         self.git("commit", "-m", "source", repo=tree)
@@ -377,7 +375,7 @@ class ConflictContracts(Repositories):
 
     def test_mode_change_preserved_in_clean_merge(self):
         self.create()
-        tree = self.base / "worker"
+        tree = self.trees / "worker"
         (tree / "base.txt").chmod(0o755)
         self.git("add", "base.txt", repo=tree)
         self.git("commit", "-m", "mode", repo=tree)
@@ -385,7 +383,7 @@ class ConflictContracts(Repositories):
         r = self.candidate()
         self.assertEqual(r["status"], "needs_commit")
         self.finish()
-        self.assertTrue((self.base / "candidate/base.txt").stat().st_mode & 0o111)
+        self.assertTrue((self.trees / "candidate/base.txt").stat().st_mode & 0o111)
 
     def test_manual_rebase_sides_and_abort_restore(self):
         tree, source = self.topic_commit("base.txt", "source\n")
@@ -406,7 +404,7 @@ class ConflictContracts(Repositories):
 
     def test_stash_oid_survives_shared_top_changes_and_restore_conflict(self):
         self.create()
-        tree = self.base / "worker"
+        tree = self.trees / "worker"
         (tree / "base.txt").write_text("stashed\n")
         self.git("stash", "push", "-m", "first", repo=tree)
         stash = self.git("rev-parse", "refs/stash").decode().strip()
@@ -426,7 +424,7 @@ class ConflictContracts(Repositories):
 
 class Removal(Repositories):
     def tree(self, run="worker"):
-        return self.base / run
+        return self.trees / run
 
     def registered(self, run="worker"):
         return any(x["worktree"] == str(self.tree(run)) for x in w.worktree_list(self.repo))
@@ -844,11 +842,11 @@ class Inventory(Repositories):
             store = w.Store(str(self.repo), str(self.state))
             with self.assertRaisesRegex(g.GuardError, "inventory_limit"):
                 store.create(
-                    "other", "owner", "task", "other", str(self.base / "other"), self.base_oid,
+                    "other", "owner", "task", "other", str(self.trees / "other"), self.base_oid,
                     "refs/heads/main",
                 )  # fmt: skip
         self.assertFalse(store.path("other").exists())
-        self.assertFalse((self.base / "other").exists())
+        self.assertFalse((self.trees / "other").exists())
 
     def test_store_refuses_a_bare_repository_by_name(self):
         bare = self.base / "bare.git"

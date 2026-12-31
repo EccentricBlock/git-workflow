@@ -6,13 +6,20 @@
 
 | Check | Result and boundary |
 | --- | --- |
-| Automated suite | 304 tests passed with real disposable Git repositories, stub CLIs and fixtures |
+| Automated suite | 317 tests passed with real disposable Git repositories, stub CLIs and fixtures |
+| Rebase procedure | The blocks in rebase.md run end to end with a conflict, hostile autostash/updateRefs config and a lease push |
+| Commit guide | Commit block, continuation commands and footer parsing checked with Git 2.53 |
+| Documentation review | A second fresh agent reviewed the forge and shared references; its findings were fixed, several (auto-merge timing, fork pipelines, merge-train deletion, admin merge) from documentation knowledge without a live write |
 | Ruff | check (E, F, I, B, UP, 100 columns) and format check pass |
 | Forge parity | Both reference folders have the same files and section headings; neither uses the other CLI |
 | Command examples | Bash fences parse; helper examples match every argparse mode; literal-content and response checks pass |
 | GitHub REST | 87 of 87 documented `gh api` endpoint and method pairs exist in the api.github.com description; 81 of 87 in ghes-3.19 and ghes-3.23 (sub-issues, parent, issue types, fork-run approval are absent) |
 | GitHub GraphQL | The five static operations validate against the github.com schema |
 | Independent review | A fresh agent reviewed the five helper modules; eight findings and one minor one were fixed with regression tests |
+
+| Use testing | Fresh agents carried out local Git tasks and the full request, review and merge cycle on both forges from the skill alone; a third read every page. Their findings led to the restructure of SKILL.md and references |
+| Worktrees | The SKILL.md and worktree-helper.md blocks run as written; helper worktrees are created under .worktrees/ |
+| SKILL.md recipes | Push, open request and CI status lines run on both forges |
 
 ## Live
 
@@ -34,6 +41,11 @@ Run against private disposable repositories on github.com and gitlab.com, mostly
 - gitlab.com answers any `__type` query with the whole schema, so the documented check never passed.
 - GitLab `change-state` failed on the first read after the target branch moved, because reading recomputes `detailed_merge_status`.
 - `--repo` examples used a literal placeholder path.
+- `merge --continue` and `rebase --continue` fail without an editor.
+- A `BREAKING CHANGE:` footer stops Git reading the other footers in its block.
+- GitHub's community profile does not report templates in `.github/ISSUE_TEMPLATE/`; GraphQL does.
+- `gh pr checks --json` exits 0 with failing checks.
+- Raw GitLab project responses include a runner registration token.
 
 ## Not run
 

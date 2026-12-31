@@ -13,7 +13,7 @@
 
 - Start with a project, expand to a group or instance only when the task requires it. Bind host and namespace before reading private results.
 - Use numeric project/group IDs. Encode complete nested paths when numeric IDs are unavailable; use raw GET fields for query text so glab performs URL encoding.
-- Search availability depends on scope, engine, edition, feature flags and server version. The attachment's “advanced search required” rule for all project code/commit/wiki searches is too broad.
+- Search availability depends on scope, engine, edition, feature flags and server version.
 - Request `search_type=basic`, `advanced` or `zoekt` only when the deployment supports the intended engine. Do not translate Elasticsearch syntax into exact-code-search syntax by assumption.
 
 | Scope | Instance | Group | Project |
@@ -59,7 +59,7 @@ glab api --hostname "$H" --method GET "projects/$P/search" --raw-field scope="$S
 
 ```bash
 cat > "$RUN/query.yaml" <<'GLQL_QUERY_END'
-fields: id,title,state,author
+fields: id,title,state,author,assignees,labels
 project: group/project
 limit: 20
 sort: updated desc
@@ -99,7 +99,7 @@ query: type = Epic AND state = opened AND updated > -30d
 | Relative dates | `updated > -30d` / `due = today()` |
 | Merged dates | `type = MergeRequest AND merged > -30d` |
 | Branches | `type = MergeRequest AND targetBranch in ("main", "release")` |
-| Other supported fields | `confidential = true`, `weight >= 5`, `health = "at risk"`, `iteration = current`, `subscribed = true` |
+| Other supported fields | `confidential = true`, `weight = 5`, `health = "at risk"`, `iteration = current`, `subscribed = true` |
 | Direct group only | `includeSubgroups = false` within group scope |
 
 - Use `AND` between expressions and `in (...)` for alternatives in one field. Do not invent arbitrary OR/NOT grouping.
@@ -134,7 +134,7 @@ jq -e 'type == "array"' "$RUN/search-page.json"
 jq '[.[] | {id,iid,project_id,title,path,ref,startline,web_url}]' "$RUN/search-page.json"
 # Encode a namespace path when required:
 ENCODED_PATH=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1],safe=""))' 'group/subgroup/project')
-glab api --hostname "$H" --method GET "projects/$ENCODED_PATH"
+glab api --hostname "$H" --method GET "projects/$ENCODED_PATH" | jq '{id, path_with_namespace}'
 ```
 
 - Returned record shapes vary by scope. A null field in the projection is not an absent resource.

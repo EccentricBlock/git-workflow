@@ -13,12 +13,13 @@
 - Use search to locate candidates; read the selected resource before writing.
 - Bind host, repository and number. The REST `id`, the `node_id` and the number differ: sub-issue and dependency endpoints take the REST `id`, GraphQL takes the node ID.
 - Issues and pull requests share numbers. An `issues/N` response with a `pull_request` key is a pull request.
-- GitHub has no epics or work items. Typical equivalents are a parent issue with sub-issues, an organization issue type, and a Project. When an epic is requested, say which mapping you will use and agree it; never silently create a plain issue instead.
+- GitHub has no epics or work items. When an epic is asked for, say what you will create instead (a parent issue with sub-issues, plus an issue type or Project if the organization uses them) and wait for a yes. Never silently create a plain issue.
 - Issue types are defined per organization and unavailable for personal repositories. Never invent a type or label to stand in for one without agreement.
-- Read the action rules before writes. Deletion, transfer between repositories and visibility-affecting changes need their own scope.
+- Deleting or transferring an issue needs its own permission.
 
 ## Issues
 
+- Write the body from a template and check it for unfilled placeholders first: ../shared/messages.md.
 ```bash
 ISSUE=17
 gh api --hostname "$H" --method GET "repos/$R/issues" --raw-field state=open --field per_page=100 --field page=1
@@ -29,8 +30,6 @@ jq -n --rawfile body "$RUN/body.md" '{body:$body}' > "$RUN/update-issue.json"
 gh api --hostname "$H" --method PATCH "repos/$R/issues/$ISSUE" --input "$RUN/update-issue.json"
 gh api --hostname "$H" --method PATCH "repos/$R/issues/$ISSUE" --raw-field state=closed --raw-field state_reason=completed
 gh api --hostname "$H" --method PATCH "repos/$R/issues/$ISSUE" --raw-field state=open
-# Deletion is irreversible, needs admin rights and separate authority:
-gh issue delete "$ISSUE" --repo "$H/$R" --yes
 ```
 
 - Examples are separate actions. After a create, verify using the returned number.
@@ -41,6 +40,13 @@ gh issue delete "$ISSUE" --repo "$H/$R" --yes
 gh api --hostname "$H" --method GET "repos/$R/issues/$ISSUE/comments" --field per_page=100 --field page=1
 gh api --hostname "$H" --method POST "repos/$R/issues/$ISSUE/comments" --input "$RUN/body.json"
 gh api --hostname "$H" --method PATCH "repos/$R/issues/comments/$N" --input "$RUN/body.json"
+gh api --hostname "$H" --method GET "repos/$R/issues/comments/$N"
+```
+
+- Delete only when the user asks; it cannot be undone:
+
+```bash
+gh issue delete "$ISSUE" --repo "$H/$R" --yes
 gh api --hostname "$H" --method DELETE "repos/$R/issues/comments/$N"
 ```
 

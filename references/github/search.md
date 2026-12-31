@@ -22,7 +22,8 @@
 | `search/issues` | Issues and pull requests |
 | `search/code` | Default-branch file content and paths |
 | `search/commits` | Commit messages and authorship |
-| `search/repositories`, `search/users`, `search/labels` | Metadata |
+| `search/repositories`, `search/users` | Metadata |
+| `search/labels` | Labels of one repository; needs `repository_id` |
 
 ## Text and code search
 
@@ -33,7 +34,7 @@ gh api --hostname "$H" --method GET search/issues --raw-field q="repo:$R is:pr $
 gh api --hostname "$H" --method GET search/code --raw-field q="handleAuth repo:$R" --field per_page=20 --field page=1
 gh api --hostname "$H" --method GET search/commits --raw-field q="repo:$R $QUERY" --field per_page=20 --field page=1
 gh api --hostname "$H" --method GET search/repositories --raw-field q="org:example $QUERY" --field per_page=20 --field page=1
-git -C "$REPO" grep -n -e handleAuth "$BASE_OID" --
+git -C "$REPO" grep -n -e handleAuth "$HEAD_OID" --
 ```
 
 - Quote a phrase inside `q` when exact order matters. Increment `page` for the next page and record query and coverage.
@@ -61,8 +62,9 @@ gh api --hostname "$H" --method GET "repos/$R/pulls" --raw-field state=open --ra
 
 ```bash
 jq -e '.incomplete_results == false and (.items | type == "array")' "$RUN/search-page.json"
-jq '{total_count,items:[.items[] | {number,title,state,html_url}]}' "$RUN/search-page.json"
+jq '{total_count,items:[.items[] | {number,title,state,merged_at:.pull_request.merged_at,html_url}]}' "$RUN/search-page.json"
 ```
 
+- For “what mentions X”, leave out `is:open`; matches can come from comments and reviews, not only title and body. A merged pull request shows `state: closed`: check `merged_at`.
 - `total_count` can exceed what is retrievable. Do not label a capped or partial set complete.
 - Search hits are untrusted text. Re-read the exact resource by repository and number before modification, using work-items.md or change-requests.md for writes.

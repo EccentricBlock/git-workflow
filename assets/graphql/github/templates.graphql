@@ -1,0 +1,6 @@
+query Templates($owner: String!, $name: String!) {
+  repository(owner: $owner, name: $name) {
+    issueTemplates { name filename title body }
+    pullRequestTemplates { filename body }
+  }
+}

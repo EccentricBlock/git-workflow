@@ -21,6 +21,7 @@ class Repositories(unittest.TestCase):
         self.base = Path(self.temp.name)
         self.repo = self.base / "repository"
         self.repo.mkdir()
+        self.trees = self.repo / ".worktrees"
         self.state = self.base / "state"
         self.state.mkdir(mode=0o700)
         self.env = patch.dict(
@@ -39,7 +40,7 @@ class Repositories(unittest.TestCase):
         self.env.start()
         self.git("init", "-b", "main")
         (self.repo / "base.txt").write_text("base\n")
-        (self.repo / ".gitignore").write_text("*.private\n__pycache__/\n")
+        (self.repo / ".gitignore").write_text("*.private\n__pycache__/\n/.worktrees/\n")
         self.git("add", "--", "base.txt", ".gitignore")
         self.git("commit", "-m", "base")
         self.base_oid = self.head()
@@ -64,7 +65,7 @@ class Repositories(unittest.TestCase):
             "owner",
             "task",
             name,
-            str(self.base / run),
+            str(self.trees / run),
             base or self.base_oid,
             "refs/heads/main",
         )
@@ -89,7 +90,7 @@ class Repositories(unittest.TestCase):
             "owner",
             "task",
             f"integration/{run}",
-            str(self.base / run),
+            str(self.trees / run),
             "refs/heads/topic",
             "refs/heads/main",
         )
@@ -118,11 +119,11 @@ class Lifecycle(Repositories):
         original = w.inspect(str(self.repo))
         self.assertTrue(original["supported"])
         self.create()
-        linked = w.inspect(str(self.base / "worker"))
+        linked = w.inspect(str(self.trees / "worker"))
         self.assertEqual(original["common_dir"], linked["common_dir"])
         self.assertEqual(original["repository_id"], linked["repository_id"])
-        self.git("checkout", "--detach", repo=self.base / "worker")
-        self.assertIsNone(w.inspect(str(self.base / "worker"))["branch_ref"])
+        self.git("checkout", "--detach", repo=self.trees / "worker")
+        self.assertIsNone(w.inspect(str(self.trees / "worker"))["branch_ref"])
         with self.assertRaisesRegex(g.GuardError, "workspace_identity_changed"):
             self.store.checkpoint("worker", "owner")
 
@@ -148,7 +149,7 @@ class Lifecycle(Repositories):
                 if p.is_file()
             },
         )
-        self.assertEqual((self.base / "worker/base.txt").read_text(), "base\n")
+        self.assertEqual((self.trees / "worker/base.txt").read_text(), "base\n")
         self.assertEqual(result["manifest"]["base_oid"], self.base_oid)
 
     def test_duplicate_creation_matching_only(self):
@@ -161,7 +162,7 @@ class Lifecycle(Repositories):
                 "owner",
                 "task",
                 "topic",
-                str(self.base / "worker"),
+                str(self.trees / "worker"),
                 self.base_oid,
                 "refs/heads/main",
             )["reused"]
@@ -172,7 +173,7 @@ class Lifecycle(Repositories):
                 "other",
                 "task",
                 "topic",
-                str(self.base / "worker"),
+                str(self.trees / "worker"),
                 self.base_oid,
                 "refs/heads/main",
             )
@@ -182,7 +183,7 @@ class Lifecycle(Repositories):
                 "owner",
                 "task",
                 "different",
-                str(self.base / "worker"),
+                str(self.trees / "worker"),
                 self.base_oid,
                 "refs/heads/main",
             )
@@ -192,7 +193,7 @@ class Lifecycle(Repositories):
         with self.assertRaisesRegex(g.GuardError, "branch_collision"):
             self.create()
         self.git("branch", "-d", "topic")
-        (self.base / "worker").mkdir()
+        (self.trees / "worker").mkdir()
         with self.assertRaisesRegex(g.GuardError, "workspace_collision"):
             self.create()
 
@@ -222,7 +223,7 @@ class Lifecycle(Repositories):
         with self.assertRaises(g.GuardError):
             self.create()
         self.assertEqual(self.store.load("worker", "owner")["operation"]["status"], "intent")
-        self.assertTrue((self.base / "worker").exists())
+        self.assertTrue((self.trees / "worker").exists())
 
     def test_checkpoint_unique_refs_and_dirty_refusal(self):
         self.create()
@@ -230,7 +231,7 @@ class Lifecycle(Repositories):
         b = self.store.checkpoint("worker", "owner")
         self.assertNotEqual(a["recovery_ref"], b["recovery_ref"])
         self.assertEqual(self.git("rev-parse", a["recovery_ref"]).decode().strip(), self.base_oid)
-        (self.base / "worker/new").write_text("unique")
+        (self.trees / "worker/new").write_text("unique")
         with self.assertRaisesRegex(g.GuardError, "dirty_worktree"):
             self.store.checkpoint("worker", "owner")
 
@@ -271,16 +272,16 @@ class Lifecycle(Repositories):
         self.assertEqual(resumed["state"], "validated")
         cleanup = self.store.cleanup("candidate", "owner")
         self.assertEqual(cleanup["status"], "retained")
-        self.assertTrue((self.base / "candidate").exists())
+        self.assertTrue((self.trees / "candidate").exists())
 
     def test_no_commit_does_not_fast_forward_candidate(self):
         _, source = self.topic_commit()
         r = self.candidate()
         self.assertEqual(r["status"], "needs_commit")
-        self.assertEqual(self.head(self.base / "candidate"), self.base_oid)
+        self.assertEqual(self.head(self.trees / "candidate"), self.base_oid)
         self.finish()
         parents = (
-            self.git("show", "-s", "--format=%P", "HEAD", repo=self.base / "candidate")
+            self.git("show", "-s", "--format=%P", "HEAD", repo=self.trees / "candidate")
             .decode()
             .split()
         )
@@ -298,7 +299,7 @@ class Lifecycle(Repositories):
         self.assertEqual(self.head(), target)
         with self.assertRaisesRegex(g.GuardError, "merge_not_ready"):
             self.finish()
-        candidate = self.base / "candidate"
+        candidate = self.trees / "candidate"
         (candidate / "base.txt").write_text("both intents\n")
         self.git("--literal-pathspecs", "add", "--", "base.txt", repo=candidate)
         self.finish()
@@ -308,7 +309,7 @@ class Lifecycle(Repositories):
 
     def test_sync_ignored_collision_preserved(self):
         self.create()
-        ignored = self.base / "worker/local.private"
+        ignored = self.trees / "worker/local.private"
         ignored.write_text("unique")
         with self.assertRaisesRegex(g.GuardError, "ignored_data_present"):
             self.store.sync("worker", "owner", self.base_oid, self.base_oid)
@@ -339,7 +340,7 @@ class Lifecycle(Repositories):
         with patch.object(w, "git", fail), self.assertRaisesRegex(g.GuardError, "process_timeout"):
             self.store.sync("worker", "owner", self.base_oid, self.base_oid)
         self.assertEqual(self.store.load("worker", "owner")["operation"]["status"], "intent")
-        self.assertTrue((self.base / "worker").exists())
+        self.assertTrue((self.trees / "worker").exists())
 
     def test_commit_hook_failure_preserves_merge(self):
         self.topic_commit()
@@ -383,7 +384,7 @@ class Evidence(Repositories):
         self.assertEqual(r["status"], "validation_failed")
         with self.assertRaisesRegex(g.GuardError, "validation_required"):
             self.store.handover("candidate", "owner")
-        self.assertTrue((self.base / "candidate").exists())
+        self.assertTrue((self.trees / "candidate").exists())
 
     def test_target_changes_invalidate(self):
         plan = self.build()
@@ -436,7 +437,7 @@ class Evidence(Repositories):
         self.assertEqual(
             self.store.validate("candidate", "owner", str(plan))["status"], "validation_failed"
         )
-        self.assertTrue((self.base / "candidate/cache.private").exists())
+        self.assertTrue((self.trees / "candidate/cache.private").exists())
 
     def test_failing_check_skips_rest_explicitly(self):
         plan = self.build()
@@ -527,7 +528,7 @@ class Safety(Repositories):
 
     def test_newline_unicode_and_metacharacter_filenames(self):
         self.create()
-        tree = self.base / "worker"
+        tree = self.trees / "worker"
         paths = ["space name", "new\nline", "é", "-flag", ":(glob)*", "$(echo bad)"]
         for p in paths:
             (tree / p).write_text("value")
@@ -555,7 +556,7 @@ class Safety(Repositories):
         path.write_text("{bad")
         with self.assertRaisesRegex(g.GuardError, "invalid_json"):
             self.store.resume("worker", "owner")
-        self.assertTrue((self.base / "worker").exists())
+        self.assertTrue((self.trees / "worker").exists())
         path.write_bytes(original)
 
     def test_atomic_write_disk_failure_preserves_old(self):
@@ -572,7 +573,7 @@ class Safety(Repositories):
 
     def test_moved_or_replaced_workspace_refused(self):
         self.create()
-        path = self.base / "worker"
+        path = self.trees / "worker"
         path.rename(self.base / "moved")
         path.mkdir()
         self.assertEqual(self.store.resume("worker", "owner")["state"], "retained")
@@ -586,7 +587,7 @@ class Safety(Repositories):
         ):
             self.store.checkpoint("worker", "owner")
         with (
-            w.lock(self.store.common, "workspace:" + str(self.base / "worker")),
+            w.lock(self.store.common, "workspace:" + str(self.trees / "worker")),
             self.assertRaisesRegex(g.GuardError, "lock_busy"),
         ):
             self.store.checkpoint("worker", "owner")
@@ -602,7 +603,7 @@ class Safety(Repositories):
 
     def test_cleanup_retains_ignored_database_and_foreign_owner(self):
         self.create()
-        file = self.base / "worker/data.private"
+        file = self.trees / "worker/data.private"
         file.write_bytes(b"valuable local DB")
         r = self.store.cleanup("worker", "owner")
         self.assertIn("ignored_data_present", r["reasons"])
@@ -635,7 +636,7 @@ class Safety(Repositories):
 
     def test_stash_and_git_config_shared_worktree_lock_not_mutex(self):
         self.create()
-        tree = self.base / "worker"
+        tree = self.trees / "worker"
         self.git("config", "shared.example", "yes", repo=tree)
         self.assertEqual(self.git("config", "shared.example"), b"yes\n")
         (tree / "base.txt").write_text("stash content")
@@ -646,6 +647,66 @@ class Safety(Repositories):
         self.git("add", "--", "edit", repo=tree)
         self.git("commit", "-m", "not a writer mutex", repo=tree)
         self.assertTrue((tree / "edit").exists())
+
+
+class WorktreesDirectory(Repositories):
+    """Managed worktrees live in `<main checkout>/.worktrees/`, which is ignored."""
+
+    def make(self, run="worker", path=None, name="topic"):
+        return self.store.create(run, "owner", "task", name, path, self.base_oid, "refs/heads/main")
+
+    def status(self):
+        return self.git("status", "--porcelain").decode()
+
+    def test_default_path_and_no_change_when_already_ignored(self):
+        result = self.make()
+        self.assertEqual(result["manifest"]["workspace"]["path"], str(self.trees / "worker"))
+        self.assertFalse(result["gitignore_updated"])
+        self.assertEqual(self.status(), "")
+
+    def test_missing_rule_is_added_to_gitignore_and_exclude_once(self):
+        (self.repo / ".gitignore").write_text("*.private")  # No trailing newline.
+        self.git("commit", "-qam", "drop rule")
+        self.base_oid = self.head()
+        first = self.make()
+        self.assertTrue(first["gitignore_updated"])
+        self.assertEqual((self.repo / ".gitignore").read_text(), "*.private\n/.worktrees/\n")
+        self.assertEqual(self.status().strip(), "M .gitignore")
+        self.assertFalse(self.make("second", name="other")["gitignore_updated"])
+        self.assertEqual((self.repo / ".git/info/exclude").read_text().count("/.worktrees/"), 1)
+        # A branch without the .gitignore line still ignores the directory.
+        self.git("checkout", "-q", "--", ".gitignore")
+        self.assertEqual(self.status(), "")
+
+    def test_paths_outside_or_deeper_than_the_directory_are_refused(self):
+        for path in (self.base / "outside", self.repo / "inside", self.trees / "a/b"):
+            with (
+                self.subTest(path=path),
+                self.assertRaisesRegex(g.GuardError, "workspace_outside_worktrees_dir"),
+            ):
+                self.make(path=str(path))
+            self.assertFalse(path.exists())
+
+    def test_tracked_or_symlinked_directory_is_refused(self):
+        self.trees.mkdir()
+        (self.trees / "tracked").write_text("x")
+        self.git("add", "-f", "--", ".worktrees/tracked")
+        with self.assertRaisesRegex(g.GuardError, "worktrees_dir_tracked"):
+            self.make()
+        self.git("rm", "-qrf", "--", ".worktrees")
+        (self.base / "elsewhere").mkdir()
+        self.trees.symlink_to(self.base / "elsewhere")
+        with self.assertRaisesRegex(g.GuardError, "symlink_or_noncanonical_path"):
+            self.make()
+        self.assertEqual(list((self.base / "elsewhere").iterdir()), [])
+
+    def test_creating_from_a_linked_worktree_uses_the_main_checkout(self):
+        self.make()
+        linked = w.Store(str(self.trees / "worker"), str(self.state))
+        result = linked.create(
+            "second", "owner", "task", "other", None, self.base_oid, "refs/heads/main"
+        )
+        self.assertEqual(result["manifest"]["workspace"]["path"], str(self.trees / "second"))
 
 
 if __name__ == "__main__":

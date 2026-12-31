@@ -19,7 +19,7 @@
 | GitLab GLQL and work item GraphQL | Depend on version and edition; probe first |
 | `gh api` on logs and archives | Recent releases need `--allow-escape-sequences` |
 
-- Local worktrees need no account, gh, glab or jq.
+- Local worktrees need no account, gh, glab or jq. They live in `.worktrees/` inside the main checkout, so tools that scan from the root or search parent directories can see them.
 - Self-managed hosts are detected from a stored CLI login. A login held only in an environment variable needs a declared policy target.
 - SSH aliases, instance subpaths, IPv6 literals and hosts with a port are rejected rather than guessed; neither CLI accepts `host:port`. GHE.com SSH users other than `git` are not supported.
 - Helpers reject bare, unborn, submodule, sparse, shallow, partial, LFS and hidden-index mutation.

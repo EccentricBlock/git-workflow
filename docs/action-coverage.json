@@ -1,1092 +1,1715 @@
 {
   "version": "2.0.0",
   "scope": "Runtime command inventory; alternatives and placeholders require the accompanying procedure. Presence here does not certify live API compatibility.",
-  "count": 459,
+  "count": 544,
   "examples": [
     {
       "file": "SKILL.md",
-      "line": 26,
-      "section": "Start",
-      "backend": "bash",
-      "example": "bash \"$SKILL/scripts/install.sh\" --check-local"
+      "line": 64,
+      "section": "Commit",
+      "backend": "git",
+      "example": "git -C \"$REPO\" status"
     },
     {
       "file": "SKILL.md",
-      "line": 27,
-      "section": "Start",
-      "backend": "python3",
-      "example": "python3 \"$SKILL/scripts/worktrees.py\" inspect --repo \"$REPO\""
+      "line": 65,
+      "section": "Commit",
+      "backend": "git",
+      "example": "git -C \"$REPO\" diff"
     },
     {
       "file": "SKILL.md",
-      "line": 28,
-      "section": "Start",
+      "line": 66,
+      "section": "Commit",
+      "backend": "git",
+      "example": "git -C \"$REPO\" diff --cached"
+    },
+    {
+      "file": "SKILL.md",
+      "line": 67,
+      "section": "Commit",
+      "backend": "git",
+      "example": "git -C \"$REPO\" --literal-pathspecs add -- src/example.py tests/test_example.py"
+    },
+    {
+      "file": "SKILL.md",
+      "line": 74,
+      "section": "Commit",
+      "backend": "git",
+      "example": "git -C \"$REPO\" diff --cached --check"
+    },
+    {
+      "file": "SKILL.md",
+      "line": 75,
+      "section": "Commit",
+      "backend": "git",
+      "example": "git -C \"$REPO\" commit --file \"$RUN/commit.txt\""
+    },
+    {
+      "file": "SKILL.md",
+      "line": 76,
+      "section": "Commit",
+      "backend": "git",
+      "example": "git -C \"$REPO\" log -1 --stat"
+    },
+    {
+      "file": "SKILL.md",
+      "line": 84,
+      "section": "Push",
+      "backend": "git",
+      "example": "BRANCH=$(git -C \"$REPO\" branch --show-current)"
+    },
+    {
+      "file": "SKILL.md",
+      "line": 85,
+      "section": "Push",
+      "backend": "git",
+      "example": "git -C \"$REPO\" push --no-follow-tags --set-upstream origin \"refs/heads/$BRANCH:refs/heads/$BRANCH\""
+    },
+    {
+      "file": "SKILL.md",
+      "line": 93,
+      "section": "Open a pull or merge request",
       "backend": "python3",
       "example": "python3 \"$SKILL/scripts/forge.py\" detect --repo \"$REPO\" --remote origin"
     },
     {
       "file": "SKILL.md",
-      "line": 56,
-      "section": "Git and commit messages",
+      "line": 94,
+      "section": "Open a pull or merge request",
       "backend": "git",
-      "example": "git -C \"$REPO\" diff --cached --check"
+      "example": "git -C \"$REPO\" ls-remote --symref origin HEAD"
     },
     {
       "file": "SKILL.md",
-      "line": 57,
-      "section": "Git and commit messages",
-      "backend": "git",
-      "example": "git -C \"$REPO\" diff --cached --stat"
+      "line": 104,
+      "section": "Open a pull or merge request",
+      "backend": "gh",
+      "example": "gh pr create --repo \"$H/$R\" --head \"$BRANCH\" --base \"$BASE\" --title 'fix(auth): reject expired tokens [SECT-123]' --body-file \"$RUN/pr-description.md\""
     },
     {
       "file": "SKILL.md",
-      "line": 58,
-      "section": "Git and commit messages",
+      "line": 105,
+      "section": "Open a pull or merge request",
+      "backend": "gh",
+      "example": "gh pr view \"$BRANCH\" --repo \"$H/$R\" --json number,state,url,isDraft,reviewRequests,statusCheckRollup"
+    },
+    {
+      "file": "SKILL.md",
+      "line": 111,
+      "section": "Open a pull or merge request",
+      "backend": "glab",
+      "example": "glab mr create --repo \"https://$H/$PROJECT\" --source-branch \"$BRANCH\" --target-branch \"$BASE\" --title 'fix(auth): reject expired tokens [SECT-123]' --description-file \"$RUN/mr-description.md\" --push=false --yes"
+    },
+    {
+      "file": "SKILL.md",
+      "line": 112,
+      "section": "Open a pull or merge request",
+      "backend": "glab",
+      "example": "glab mr view \"$BRANCH\" --repo \"https://$H/$PROJECT\""
+    },
+    {
+      "file": "SKILL.md",
+      "line": 118,
+      "section": "Is CI passing?",
+      "backend": "gh",
+      "example": "gh pr checks \"$BRANCH\" --repo \"$H/$R\""
+    },
+    {
+      "file": "SKILL.md",
+      "line": 119,
+      "section": "Is CI passing?",
+      "backend": "glab",
+      "example": "glab ci get --repo \"https://$H/$PROJECT\" --branch \"$BRANCH\" --with-job-details"
+    },
+    {
+      "file": "SKILL.md",
+      "line": 132,
+      "section": "Worktrees",
       "backend": "git",
-      "example": "git -C \"$REPO\" log -10 --format='%s'"
+      "example": "ROOT=$(git -C \"$REPO\" worktree list --porcelain | sed -n '1s/^worktree //p')"
+    },
+    {
+      "file": "SKILL.md",
+      "line": 134,
+      "section": "Worktrees",
+      "backend": "git",
+      "example": "git -C \"$ROOT\" fetch --no-tags origin main"
+    },
+    {
+      "file": "SKILL.md",
+      "line": 135,
+      "section": "Worktrees",
+      "backend": "git",
+      "example": "git -C \"$ROOT\" worktree add \"$ROOT/.worktrees/SECT-123\" -b feat/SECT-123-change origin/main --no-track"
+    },
+    {
+      "file": "SKILL.md",
+      "line": 136,
+      "section": "Worktrees",
+      "backend": "git",
+      "example": "git -C \"$ROOT\" worktree list"
+    },
+    {
+      "file": "SKILL.md",
+      "line": 137,
+      "section": "Worktrees",
+      "backend": "git",
+      "example": "git -C \"$ROOT\" worktree remove \"$ROOT/.worktrees/SECT-123\""
     },
     {
       "file": "references/git/commit-messages.md",
-      "line": 12,
-      "section": "Choose the convention",
+      "line": 90,
+      "section": "Repository rules",
       "backend": "git",
-      "example": "git -C \"$REPO\" log -20 --format='%h %s'"
+      "example": "git -C \"$REPO\" log -10 --format='%h %s'"
     },
     {
       "file": "references/git/commit-messages.md",
-      "line": 13,
-      "section": "Choose the convention",
+      "line": 124,
+      "section": "Hooks and amending",
       "backend": "git",
-      "example": "git -C \"$REPO\" diff --cached --stat"
-    },
-    {
-      "file": "references/git/commit-messages.md",
-      "line": 14,
-      "section": "Choose the convention",
-      "backend": "git",
-      "example": "git -C \"$REPO\" diff --cached --no-ext-diff --no-textconv"
-    },
-    {
-      "file": "references/git/commit-messages.md",
-      "line": 54,
-      "section": "Write and verify",
-      "backend": "git",
-      "example": "git -C \"$REPO\" diff --cached --check"
-    },
-    {
-      "file": "references/git/commit-messages.md",
-      "line": 55,
-      "section": "Write and verify",
-      "backend": "git",
-      "example": "git -C \"$REPO\" commit --file \"$RUN/commit.txt\""
-    },
-    {
-      "file": "references/git/commit-messages.md",
-      "line": 56,
-      "section": "Write and verify",
-      "backend": "git",
-      "example": "git -C \"$REPO\" show --format=fuller --stat HEAD"
-    },
-    {
-      "file": "references/git/commit-messages.md",
-      "line": 57,
-      "section": "Write and verify",
-      "backend": "git",
-      "example": "git -C \"$REPO\" status --porcelain=v1 -z"
+      "example": "git -C \"$REPO\" commit --amend --file \"$RUN/commit.txt\""
     },
     {
       "file": "references/git/conflict-resolution.md",
-      "line": 33,
-      "section": "Inspect and resolve commands",
+      "line": 8,
+      "section": "Merge a branch",
       "backend": "git",
-      "example": "git -C \"$TREE\" status --porcelain=v1 -z"
+      "example": "git -C \"$TREE\" status --porcelain=v1 --branch"
     },
     {
       "file": "references/git/conflict-resolution.md",
-      "line": 34,
-      "section": "Inspect and resolve commands",
+      "line": 9,
+      "section": "Merge a branch",
       "backend": "git",
-      "example": "git -C \"$TREE\" ls-files --unmerged -z"
+      "example": "git -C \"$TREE\" fetch --no-tags origin \"$BASE\""
     },
     {
       "file": "references/git/conflict-resolution.md",
-      "line": 35,
-      "section": "Inspect and resolve commands",
+      "line": 10,
+      "section": "Merge a branch",
+      "backend": "git",
+      "example": "git -C \"$TREE\" -c merge.autoStash=false merge --no-edit \"refs/remotes/origin/$BASE\""
+    },
+    {
+      "file": "references/git/conflict-resolution.md",
+      "line": 24,
+      "section": "Resolve conflicts",
+      "backend": "git",
+      "example": "git -C \"$TREE\" status"
+    },
+    {
+      "file": "references/git/conflict-resolution.md",
+      "line": 25,
+      "section": "Resolve conflicts",
+      "backend": "git",
+      "example": "git -C \"$TREE\" ls-files --unmerged"
+    },
+    {
+      "file": "references/git/conflict-resolution.md",
+      "line": 26,
+      "section": "Resolve conflicts",
       "backend": "git",
       "example": "git -C \"$TREE\" rev-parse --verify HEAD"
     },
     {
       "file": "references/git/conflict-resolution.md",
-      "line": 36,
-      "section": "Inspect and resolve commands",
+      "line": 27,
+      "section": "Resolve conflicts",
       "backend": "git",
-      "example": "git -C \"$TREE\" rev-parse --verify MERGE_HEAD"
+      "example": "git -C \"$TREE\" rev-parse -q --verify MERGE_HEAD"
     },
     {
       "file": "references/git/conflict-resolution.md",
-      "line": 38,
-      "section": "Inspect and resolve commands",
+      "line": 28,
+      "section": "Resolve conflicts",
       "backend": "git",
-      "example": "git -C \"$TREE\" cat-file blob \"$BLOB_OID\""
+      "example": "git -C \"$TREE\" show :2:src/example.py"
     },
     {
       "file": "references/git/conflict-resolution.md",
-      "line": 39,
-      "section": "Inspect and resolve commands",
+      "line": 29,
+      "section": "Resolve conflicts",
+      "backend": "git",
+      "example": "git -C \"$TREE\" show :3:src/example.py"
+    },
+    {
+      "file": "references/git/conflict-resolution.md",
+      "line": 30,
+      "section": "Resolve conflicts",
       "backend": "git",
       "example": "git -C \"$TREE\" --literal-pathspecs add -- src/example.py"
     },
     {
       "file": "references/git/conflict-resolution.md",
-      "line": 40,
-      "section": "Inspect and resolve commands",
-      "backend": "git",
-      "example": "git -C \"$TREE\" diff --cached --no-ext-diff --no-textconv"
-    },
-    {
-      "file": "references/git/conflict-resolution.md",
-      "line": 41,
-      "section": "Inspect and resolve commands",
+      "line": 31,
+      "section": "Resolve conflicts",
       "backend": "git",
       "example": "git -C \"$TREE\" diff --cached --check"
     },
     {
       "file": "references/git/conflict-resolution.md",
+      "line": 32,
+      "section": "Resolve conflicts",
+      "backend": "git",
+      "example": "git -C \"$TREE\" diff --cached --no-ext-diff"
+    },
+    {
+      "file": "references/git/conflict-resolution.md",
       "line": 42,
-      "section": "Inspect and resolve commands",
-      "backend": "git",
-      "example": "git -C \"$TREE\" ls-files --unmerged -z"
-    },
-    {
-      "file": "references/git/conflict-resolution.md",
-      "line": 50,
-      "section": "Inspect and resolve commands",
-      "backend": "git",
-      "example": "git -C \"$TREE\" -c rerere.enabled=false merge --no-ff --no-commit --no-autostash \"$INCOMING_OID\""
-    },
-    {
-      "file": "references/git/conflict-resolution.md",
-      "line": 51,
-      "section": "Inspect and resolve commands",
-      "backend": "git",
-      "example": "git -C \"$TREE\" -c rebase.autoStash=false -c rebase.updateRefs=false rebase --onto \"$NEW_BASE_OID\" \"$OLD_BASE_OID\" \"$BRANCH\""
-    },
-    {
-      "file": "references/git/conflict-resolution.md",
-      "line": 52,
-      "section": "Inspect and resolve commands",
-      "backend": "git",
-      "example": "git -C \"$TREE\" cherry-pick --no-commit \"$COMMIT_OID\""
-    },
-    {
-      "file": "references/git/conflict-resolution.md",
-      "line": 54,
-      "section": "Inspect and resolve commands",
-      "backend": "git",
-      "example": "git -C \"$TREE\" merge --continue"
-    },
-    {
-      "file": "references/git/conflict-resolution.md",
-      "line": 55,
-      "section": "Inspect and resolve commands",
-      "backend": "git",
-      "example": "git -C \"$TREE\" -c rebase.autoStash=false -c rebase.updateRefs=false rebase --continue"
-    },
-    {
-      "file": "references/git/conflict-resolution.md",
-      "line": 56,
-      "section": "Inspect and resolve commands",
-      "backend": "git",
-      "example": "git -C \"$TREE\" cherry-pick --continue"
-    },
-    {
-      "file": "references/git/conflict-resolution.md",
-      "line": 58,
-      "section": "Inspect and resolve commands",
+      "section": "Abort or squash",
       "backend": "git",
       "example": "git -C \"$TREE\" merge --abort"
     },
     {
       "file": "references/git/conflict-resolution.md",
-      "line": 59,
-      "section": "Inspect and resolve commands",
+      "line": 46,
+      "section": "Abort or squash",
       "backend": "git",
       "example": "git -C \"$TREE\" rebase --abort"
     },
     {
       "file": "references/git/conflict-resolution.md",
-      "line": 60,
-      "section": "Inspect and resolve commands",
+      "line": 50,
+      "section": "Abort or squash",
       "backend": "git",
       "example": "git -C \"$TREE\" cherry-pick --abort"
     },
     {
       "file": "references/git/conflict-resolution.md",
-      "line": 62,
-      "section": "Inspect and resolve commands",
+      "line": 57,
+      "section": "Abort or squash",
       "backend": "git",
-      "example": "git -C \"$TREE\" range-diff \"$OLD_BASE_OID..$OLD_HEAD_OID\" \"$NEW_BASE_OID..HEAD\""
+      "example": "git -C \"$TREE\" merge --squash \"$SOURCE_OID\""
     },
     {
-      "file": "references/git/integration.md",
-      "line": 38,
-      "section": "Preflight, candidate and validation commands",
+      "file": "references/git/everyday.md",
+      "line": 16,
+      "section": "Look before changing",
       "backend": "git",
-      "example": "SOURCE_OID=$(git -C \"$REPO\" rev-parse --verify --end-of-options 'refs/heads/agent/change^{commit}')"
+      "example": "git -C \"$REPO\" status --porcelain=v1 --branch"
     },
     {
-      "file": "references/git/integration.md",
-      "line": 39,
-      "section": "Preflight, candidate and validation commands",
-      "backend": "git",
-      "example": "TARGET_OID=$(git -C \"$REPO\" rev-parse --verify --end-of-options 'refs/heads/main^{commit}')"
-    },
-    {
-      "file": "references/git/integration.md",
-      "line": 40,
-      "section": "Preflight, candidate and validation commands",
-      "backend": "python3",
-      "example": "python3 \"$SKILL/scripts/worktrees.py\" preflight --repo \"$REPO\" --source-oid \"$SOURCE_OID\" --target-oid \"$TARGET_OID\""
-    },
-    {
-      "file": "references/git/integration.md",
-      "line": 41,
-      "section": "Preflight, candidate and validation commands",
-      "backend": "python3",
-      "example": "python3 \"$SKILL/scripts/worktrees.py\" prepare-candidate --repo \"$REPO\" --state-dir \"$STATE\" --run-id candidate --owner \"$OWNER\" --task-id change --branch integration/change --path /absolute/worktrees/candidate --source-ref refs/heads/agent/change --target-ref refs/heads/main"
-    },
-    {
-      "file": "references/git/integration.md",
-      "line": 43,
-      "section": "Preflight, candidate and validation commands",
-      "backend": "python3",
-      "example": "python3 \"$SKILL/scripts/worktrees.py\" finish-merge --repo \"$REPO\" --state-dir \"$STATE\" --run-id candidate --owner \"$OWNER\" --message 'Integrate reviewed change'"
-    },
-    {
-      "file": "references/git/integration.md",
-      "line": 53,
-      "section": "Preflight, candidate and validation commands",
-      "backend": "python3",
-      "example": "python3 \"$SKILL/scripts/worktrees.py\" validate --repo \"$REPO\" --state-dir \"$STATE\" --run-id candidate --owner \"$OWNER\" --checks \"$STATE/checks.json\""
-    },
-    {
-      "file": "references/git/integration.md",
-      "line": 54,
-      "section": "Preflight, candidate and validation commands",
-      "backend": "python3",
-      "example": "python3 \"$SKILL/scripts/worktrees.py\" handover --repo \"$REPO\" --state-dir \"$STATE\" --run-id candidate --owner \"$OWNER\""
-    },
-    {
-      "file": "references/git/recovery.md",
-      "line": 61,
-      "section": "Resume, reconcile and assess cleanup",
-      "backend": "python3",
-      "example": "python3 \"$SKILL/scripts/worktrees.py\" resume --repo \"$REPO\" --state-dir \"$STATE\" --run-id candidate --owner \"$OWNER\" > \"$RUN/resume.json\""
-    },
-    {
-      "file": "references/git/recovery.md",
-      "line": 63,
-      "section": "Resume, reconcile and assess cleanup",
-      "backend": "jq",
-      "example": "GENERATION=$(jq -er '.manifest.generation' \"$RUN/resume.json\")"
-    },
-    {
-      "file": "references/git/recovery.md",
-      "line": 64,
-      "section": "Resume, reconcile and assess cleanup",
-      "backend": "python3",
-      "example": "python3 \"$SKILL/scripts/worktrees.py\" reconcile --repo \"$REPO\" --state-dir \"$STATE\" --run-id candidate --owner \"$OWNER\" --expected-generation \"$GENERATION\""
-    },
-    {
-      "file": "references/git/recovery.md",
-      "line": 65,
-      "section": "Resume, reconcile and assess cleanup",
-      "backend": "python3",
-      "example": "python3 \"$SKILL/scripts/worktrees.py\" cleanup --repo \"$REPO\" --state-dir \"$STATE\" --run-id candidate --owner \"$OWNER\""
-    },
-    {
-      "file": "references/git/recovery.md",
-      "line": 67,
-      "section": "Resume, reconcile and assess cleanup",
-      "backend": "git",
-      "example": "EXPECTED_HEAD=$(git -C \"$TREE\" rev-parse --verify HEAD)"
-    },
-    {
-      "file": "references/git/recovery.md",
-      "line": 68,
-      "section": "Resume, reconcile and assess cleanup",
-      "backend": "python3",
-      "example": "python3 \"$SKILL/scripts/worktrees.py\" remove --repo \"$REPO\" --state-dir \"$STATE\" --run-id candidate --owner \"$OWNER\" --expected-head \"$EXPECTED_HEAD\""
-    },
-    {
-      "file": "references/git/recovery.md",
-      "line": 80,
-      "section": "Stash and owner-led removal commands",
-      "backend": "git",
-      "example": "git -C \"$TREE\" --literal-pathspecs stash push --include-untracked --message 'task-123 recovery' -- src/example.py tests/test_example.py"
-    },
-    {
-      "file": "references/git/recovery.md",
-      "line": 81,
-      "section": "Stash and owner-led removal commands",
-      "backend": "git",
-      "example": "STASH_OID=$(git -C \"$TREE\" rev-parse --verify refs/stash)"
-    },
-    {
-      "file": "references/git/recovery.md",
-      "line": 82,
-      "section": "Stash and owner-led removal commands",
-      "backend": "git",
-      "example": "git -C \"$TREE\" stash show --stat \"$STASH_OID\""
-    },
-    {
-      "file": "references/git/recovery.md",
-      "line": 84,
-      "section": "Stash and owner-led removal commands",
-      "backend": "git",
-      "example": "git -C \"$TREE\" stash apply --index \"$STASH_OID\""
-    },
-    {
-      "file": "references/git/recovery.md",
-      "line": 85,
-      "section": "Stash and owner-led removal commands",
-      "backend": "git",
-      "example": "git -C \"$TREE\" ls-files --unmerged -z"
-    },
-    {
-      "file": "references/git/recovery.md",
-      "line": 86,
-      "section": "Stash and owner-led removal commands",
-      "backend": "git",
-      "example": "git -C \"$TREE\" status --porcelain=v1 -z"
-    },
-    {
-      "file": "references/git/recovery.md",
-      "line": 88,
-      "section": "Stash and owner-led removal commands",
-      "backend": "git",
-      "example": "git -C \"$TREE\" stash list --format='%H %gd'"
-    },
-    {
-      "file": "references/git/recovery.md",
-      "line": 90,
-      "section": "Stash and owner-led removal commands",
-      "backend": "git",
-      "example": "git -C \"$TREE\" stash drop \"$STASH_SELECTOR\""
-    },
-    {
-      "file": "references/git/recovery.md",
-      "line": 98,
-      "section": "Stash and owner-led removal commands",
-      "backend": "git",
-      "example": "git -C \"$REPO\" worktree list --porcelain -z"
-    },
-    {
-      "file": "references/git/recovery.md",
-      "line": 99,
-      "section": "Stash and owner-led removal commands",
-      "backend": "git",
-      "example": "git -C \"$REPO\" worktree lock --reason 'Preserve task evidence' \"$TREE\""
-    },
-    {
-      "file": "references/git/recovery.md",
-      "line": 101,
-      "section": "Stash and owner-led removal commands",
-      "backend": "git",
-      "example": "git -C \"$REPO\" worktree unlock \"$TREE\""
-    },
-    {
-      "file": "references/git/recovery.md",
-      "line": 103,
-      "section": "Stash and owner-led removal commands",
-      "backend": "git",
-      "example": "git -C \"$REPO\" branch -d -- \"$BRANCH\""
-    },
-    {
-      "file": "references/git/recovery.md",
-      "line": 104,
-      "section": "Stash and owner-led removal commands",
-      "backend": "git",
-      "example": "git -C \"$REPO\" update-ref -d \"$RECOVERY_REF\" \"$RECOVERY_OID\""
-    },
-    {
-      "file": "references/git/recovery.md",
-      "line": 105,
-      "section": "Stash and owner-led removal commands",
-      "backend": "git",
-      "example": "git -C \"$REPO\" worktree prune --dry-run --verbose"
-    },
-    {
-      "file": "references/git/recovery.md",
-      "line": 107,
-      "section": "Stash and owner-led removal commands",
-      "backend": "git",
-      "example": "git -C \"$REPO\" worktree prune --verbose"
-    },
-    {
-      "file": "references/git/recovery.md",
-      "line": 108,
-      "section": "Stash and owner-led removal commands",
-      "backend": "git",
-      "example": "git -C \"$REPO\" worktree list --porcelain -z"
-    },
-    {
-      "file": "references/git/repository-and-git.md",
-      "line": 39,
-      "section": "Inspect, stage, commit and publish commands",
-      "backend": "git",
-      "example": "git -C \"$REPO\" status --porcelain=v1 -z"
-    },
-    {
-      "file": "references/git/repository-and-git.md",
-      "line": 40,
-      "section": "Inspect, stage, commit and publish commands",
+      "file": "references/git/everyday.md",
+      "line": 17,
+      "section": "Look before changing",
       "backend": "git",
       "example": "git -C \"$REPO\" diff --no-ext-diff --no-textconv"
     },
     {
-      "file": "references/git/repository-and-git.md",
-      "line": 41,
-      "section": "Inspect, stage, commit and publish commands",
+      "file": "references/git/everyday.md",
+      "line": 18,
+      "section": "Look before changing",
       "backend": "git",
       "example": "git -C \"$REPO\" diff --cached --no-ext-diff --no-textconv"
     },
     {
-      "file": "references/git/repository-and-git.md",
-      "line": 42,
-      "section": "Inspect, stage, commit and publish commands",
+      "file": "references/git/everyday.md",
+      "line": 19,
+      "section": "Look before changing",
       "backend": "git",
-      "example": "git -C \"$REPO\" diff --cached --name-only --no-renames -z"
+      "example": "git -C \"$REPO\" ls-files --others --exclude-standard"
     },
     {
-      "file": "references/git/repository-and-git.md",
-      "line": 43,
-      "section": "Inspect, stage, commit and publish commands",
+      "file": "references/git/everyday.md",
+      "line": 20,
+      "section": "Look before changing",
       "backend": "git",
-      "example": "git -C \"$REPO\" ls-files -v -z"
+      "example": "git -C \"$REPO\" ls-files -v | grep -v '^H'"
     },
     {
-      "file": "references/git/repository-and-git.md",
-      "line": 44,
-      "section": "Inspect, stage, commit and publish commands",
+      "file": "references/git/everyday.md",
+      "line": 29,
+      "section": "History and blame",
       "backend": "git",
-      "example": "git -C \"$REPO\" ls-files --others --ignored --exclude-standard -z"
+      "example": "git -C \"$REPO\" log --oneline --decorate -20"
     },
     {
-      "file": "references/git/repository-and-git.md",
-      "line": 45,
-      "section": "Inspect, stage, commit and publish commands",
+      "file": "references/git/everyday.md",
+      "line": 30,
+      "section": "History and blame",
+      "backend": "git",
+      "example": "git -C \"$REPO\" log --oneline \"refs/remotes/origin/$BASE..HEAD\""
+    },
+    {
+      "file": "references/git/everyday.md",
+      "line": 31,
+      "section": "History and blame",
+      "backend": "git",
+      "example": "git -C \"$REPO\" diff --no-ext-diff --stat --merge-base \"refs/remotes/origin/$BASE\""
+    },
+    {
+      "file": "references/git/everyday.md",
+      "line": 32,
+      "section": "History and blame",
+      "backend": "git",
+      "example": "git -C \"$REPO\" show --stat \"$COMMIT_OID\""
+    },
+    {
+      "file": "references/git/everyday.md",
+      "line": 33,
+      "section": "History and blame",
+      "backend": "git",
+      "example": "git -C \"$REPO\" log -p --follow -- src/example.py"
+    },
+    {
+      "file": "references/git/everyday.md",
+      "line": 34,
+      "section": "History and blame",
+      "backend": "git",
+      "example": "git -C \"$REPO\" blame -L 10,40 -- src/example.py"
+    },
+    {
+      "file": "references/git/everyday.md",
+      "line": 35,
+      "section": "History and blame",
+      "backend": "git",
+      "example": "git -C \"$REPO\" log -S'function_name' --oneline"
+    },
+    {
+      "file": "references/git/everyday.md",
+      "line": 36,
+      "section": "History and blame",
+      "backend": "git",
+      "example": "git -C \"$REPO\" grep -n -e 'pattern'"
+    },
+    {
+      "file": "references/git/everyday.md",
+      "line": 48,
+      "section": "Branches and updating",
+      "backend": "git",
+      "example": "git -C \"$REPO\" fetch --no-tags origin main"
+    },
+    {
+      "file": "references/git/everyday.md",
+      "line": 49,
+      "section": "Branches and updating",
+      "backend": "git",
+      "example": "git -C \"$REPO\" switch -c feat/SECT-123-token-refresh origin/main --no-track"
+    },
+    {
+      "file": "references/git/everyday.md",
+      "line": 50,
+      "section": "Branches and updating",
+      "backend": "git",
+      "example": "git -C \"$REPO\" switch main"
+    },
+    {
+      "file": "references/git/everyday.md",
+      "line": 51,
+      "section": "Branches and updating",
+      "backend": "git",
+      "example": "git -C \"$REPO\" fetch origin"
+    },
+    {
+      "file": "references/git/everyday.md",
+      "line": 52,
+      "section": "Branches and updating",
+      "backend": "git",
+      "example": "git -C \"$REPO\" merge --ff-only '@{u}'"
+    },
+    {
+      "file": "references/git/everyday.md",
+      "line": 67,
+      "section": "Stage and commit",
       "backend": "git",
       "example": "git -C \"$REPO\" --literal-pathspecs add -- src/example.py tests/test_example.py"
     },
     {
-      "file": "references/git/repository-and-git.md",
-      "line": 46,
-      "section": "Inspect, stage, commit and publish commands",
+      "file": "references/git/everyday.md",
+      "line": 68,
+      "section": "Stage and commit",
       "backend": "git",
       "example": "git -C \"$REPO\" diff --cached --check"
     },
     {
-      "file": "references/git/repository-and-git.md",
-      "line": 47,
-      "section": "Inspect, stage, commit and publish commands",
+      "file": "references/git/everyday.md",
+      "line": 69,
+      "section": "Stage and commit",
       "backend": "git",
       "example": "git -C \"$REPO\" commit --file \"$RUN/commit.txt\""
     },
     {
-      "file": "references/git/repository-and-git.md",
-      "line": 48,
-      "section": "Inspect, stage, commit and publish commands",
+      "file": "references/git/everyday.md",
+      "line": 70,
+      "section": "Stage and commit",
       "backend": "git",
-      "example": "git -C \"$REPO\" show --format=fuller --stat HEAD"
+      "example": "git -C \"$REPO\" --literal-pathspecs commit --file \"$RUN/commit.txt\" -- src/example.py tests/test_example.py"
     },
     {
-      "file": "references/git/repository-and-git.md",
-      "line": 58,
-      "section": "Inspect, stage, commit and publish commands",
+      "file": "references/git/everyday.md",
+      "line": 71,
+      "section": "Stage and commit",
       "backend": "git",
-      "example": "LOCAL_OID=$(git -C \"$REPO\" rev-parse --verify HEAD)"
+      "example": "git -C \"$REPO\" show --stat HEAD"
     },
     {
-      "file": "references/git/repository-and-git.md",
-      "line": 59,
-      "section": "Inspect, stage, commit and publish commands",
+      "file": "references/git/everyday.md",
+      "line": 75,
+      "section": "Stage and commit",
       "backend": "git",
-      "example": "git -C \"$REPO\" ls-remote --heads \"$REMOTE\" \"refs/heads/$BRANCH\""
+      "example": "git -C \"$REPO\" diff -- src/example.py > \"$RUN/hunks.patch\""
     },
     {
-      "file": "references/git/repository-and-git.md",
-      "line": 61,
-      "section": "Inspect, stage, commit and publish commands",
+      "file": "references/git/everyday.md",
+      "line": 77,
+      "section": "Stage and commit",
       "backend": "git",
-      "example": "git -C \"$REPO\" fetch --no-tags \"$REMOTE\" \"refs/heads/$BRANCH:refs/remotes/review/change\""
+      "example": "git -C \"$REPO\" apply --cached --recount \"$RUN/hunks.patch\""
     },
     {
-      "file": "references/git/repository-and-git.md",
-      "line": 62,
-      "section": "Inspect, stage, commit and publish commands",
+      "file": "references/git/everyday.md",
+      "line": 78,
+      "section": "Stage and commit",
       "backend": "git",
-      "example": "REMOTE_OID=$(git -C \"$REPO\" rev-parse --verify refs/remotes/review/change)"
+      "example": "git -C \"$REPO\" diff --cached -- src/example.py"
     },
     {
-      "file": "references/git/repository-and-git.md",
-      "line": 63,
-      "section": "Inspect, stage, commit and publish commands",
+      "file": "references/git/everyday.md",
+      "line": 89,
+      "section": "Push",
       "backend": "git",
-      "example": "git -C \"$REPO\" merge-base --is-ancestor \"$REMOTE_OID\" \"$LOCAL_OID\""
+      "example": "BRANCH=$(git -C \"$REPO\" branch --show-current)"
     },
     {
-      "file": "references/git/repository-and-git.md",
-      "line": 64,
-      "section": "Inspect, stage, commit and publish commands",
+      "file": "references/git/everyday.md",
+      "line": 90,
+      "section": "Push",
       "backend": "git",
-      "example": "git -C \"$REPO\" -c push.followTags=false push --no-follow-tags \"$REMOTE\" \"$LOCAL_OID:refs/heads/$BRANCH\""
+      "example": "git -C \"$REPO\" push --no-follow-tags --set-upstream origin \"refs/heads/$BRANCH:refs/heads/$BRANCH\""
     },
     {
-      "file": "references/git/repository-and-git.md",
-      "line": 65,
-      "section": "Inspect, stage, commit and publish commands",
+      "file": "references/git/everyday.md",
+      "line": 91,
+      "section": "Push",
       "backend": "git",
-      "example": "git -C \"$REPO\" ls-remote --heads \"$REMOTE\" \"refs/heads/$BRANCH\""
+      "example": "git -C \"$REPO\" ls-remote --heads origin \"refs/heads/$BRANCH\""
     },
     {
-      "file": "references/git/repository-and-git.md",
-      "line": 72,
-      "section": "Inspect, stage, commit and publish commands",
+      "file": "references/git/everyday.md",
+      "line": 105,
+      "section": "Push",
       "backend": "git",
-      "example": "git -C \"$REPO\" -c push.followTags=false push --no-follow-tags --force-with-lease=\"refs/heads/$BRANCH:$REMOTE_OID\" \"$REMOTE\" \"$LOCAL_OID:refs/heads/$BRANCH\""
+      "example": "git -C \"$REPO\" push --no-follow-tags --force-with-lease=\"refs/heads/$BRANCH:$PUBLISHED_OID\" origin \"refs/heads/$BRANCH:refs/heads/$BRANCH\""
     },
     {
-      "file": "references/git/repository-and-git.md",
-      "line": 74,
-      "section": "Inspect, stage, commit and publish commands",
+      "file": "references/git/everyday.md",
+      "line": 111,
+      "section": "Push",
       "backend": "git",
-      "example": "git -C \"$REPO\" -c push.followTags=false push --no-follow-tags --force-with-lease=\"refs/heads/$BRANCH:\" \"$REMOTE\" \"$LOCAL_OID:refs/heads/$BRANCH\""
+      "example": "git -C \"$REPO\" push --force-with-lease=\"refs/heads/$BRANCH:$PUBLISHED_OID\" origin \":refs/heads/$BRANCH\""
     },
     {
-      "file": "references/git/repository-and-git.md",
-      "line": 76,
-      "section": "Inspect, stage, commit and publish commands",
+      "file": "references/git/everyday.md",
+      "line": 119,
+      "section": "Stash, worktrees and cleanup",
       "backend": "git",
-      "example": "git -C \"$REPO\" push --force-with-lease=\"refs/heads/$BRANCH:$REMOTE_OID\" \"$REMOTE\" \":refs/heads/$BRANCH\""
+      "example": "git -C \"$REPO\" stash push --include-untracked --message 'SECT-123 parked'"
     },
     {
-      "file": "references/git/worktree-lifecycle.md",
+      "file": "references/git/everyday.md",
+      "line": 120,
+      "section": "Stash, worktrees and cleanup",
+      "backend": "git",
+      "example": "STASH_OID=$(git -C \"$REPO\" rev-parse --verify refs/stash)"
+    },
+    {
+      "file": "references/git/everyday.md",
+      "line": 121,
+      "section": "Stash, worktrees and cleanup",
+      "backend": "git",
+      "example": "git -C \"$REPO\" stash apply --index \"$STASH_OID\""
+    },
+    {
+      "file": "references/git/everyday.md",
+      "line": 122,
+      "section": "Stash, worktrees and cleanup",
+      "backend": "git",
+      "example": "git -C \"$REPO\" stash list --format='%gd %H %s'"
+    },
+    {
+      "file": "references/git/everyday.md",
+      "line": 129,
+      "section": "Stash, worktrees and cleanup",
+      "backend": "git",
+      "example": "git -C \"$ROOT\" worktree add \"$ROOT/.worktrees/existing\" feat/existing"
+    },
+    {
+      "file": "references/git/everyday.md",
+      "line": 130,
+      "section": "Stash, worktrees and cleanup",
+      "backend": "git",
+      "example": "git -C \"$ROOT\" worktree list"
+    },
+    {
+      "file": "references/git/everyday.md",
       "line": 136,
-      "section": "Command examples",
+      "section": "Stash, worktrees and cleanup",
       "backend": "git",
-      "example": "BASE_OID=$(git -C \"$REPO\" rev-parse --verify --end-of-options 'refs/heads/main^{commit}')"
+      "example": "git -C \"$REPO\" branch --merged \"refs/remotes/origin/$BASE\""
     },
     {
-      "file": "references/git/worktree-lifecycle.md",
+      "file": "references/git/everyday.md",
       "line": 137,
-      "section": "Command examples",
+      "section": "Stash, worktrees and cleanup",
+      "backend": "git",
+      "example": "git -C \"$REPO\" fetch --prune origin"
+    },
+    {
+      "file": "references/git/everyday.md",
+      "line": 138,
+      "section": "Stash, worktrees and cleanup",
+      "backend": "git",
+      "example": "git -C \"$REPO\" branch -d -- \"$BRANCH\""
+    },
+    {
+      "file": "references/git/everyday.md",
+      "line": 144,
+      "section": "Clone, remotes and ignored files",
+      "backend": "git",
+      "example": "git clone \"$URL\" \"$REPO\""
+    },
+    {
+      "file": "references/git/everyday.md",
+      "line": 145,
+      "section": "Clone, remotes and ignored files",
+      "backend": "git",
+      "example": "git -C \"$REPO\" remote -v"
+    },
+    {
+      "file": "references/git/everyday.md",
+      "line": 146,
+      "section": "Clone, remotes and ignored files",
+      "backend": "git",
+      "example": "git -C \"$REPO\" remote add upstream \"$UPSTREAM_URL\""
+    },
+    {
+      "file": "references/git/everyday.md",
+      "line": 147,
+      "section": "Clone, remotes and ignored files",
+      "backend": "git",
+      "example": "git -C \"$REPO\" fetch upstream"
+    },
+    {
+      "file": "references/git/everyday.md",
+      "line": 148,
+      "section": "Clone, remotes and ignored files",
+      "backend": "git",
+      "example": "git -C \"$REPO\" check-ignore -v -- config/local.env"
+    },
+    {
+      "file": "references/git/everyday.md",
+      "line": 149,
+      "section": "Clone, remotes and ignored files",
+      "backend": "git",
+      "example": "git -C \"$REPO\" rm --cached -- config/local.env"
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 21,
+      "section": "Before you change anything",
+      "backend": "git",
+      "example": "git -C \"$REPO\" status --porcelain=v1 --branch"
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 22,
+      "section": "Before you change anything",
+      "backend": "git",
+      "example": "OLD_HEAD=$(git -C \"$REPO\" rev-parse --verify HEAD)"
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 23,
+      "section": "Before you change anything",
+      "backend": "git",
+      "example": "git -C \"$REPO\" branch -r --contains \"$COMMIT_OID\""
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 32,
+      "section": "Undo uncommitted changes",
+      "backend": "git",
+      "example": "git -C \"$REPO\" --literal-pathspecs restore --staged -- src/example.py"
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 35,
+      "section": "Undo uncommitted changes",
+      "backend": "git",
+      "example": "git -C \"$REPO\" diff HEAD -- src/example.py"
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 36,
+      "section": "Undo uncommitted changes",
+      "backend": "git",
+      "example": "git -C \"$REPO\" --literal-pathspecs restore --source=HEAD --staged --worktree -- src/example.py"
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 38,
+      "section": "Undo uncommitted changes",
+      "backend": "git",
+      "example": "git -C \"$REPO\" clean -n"
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 39,
+      "section": "Undo uncommitted changes",
+      "backend": "git",
+      "example": "git -C \"$REPO\" --literal-pathspecs clean -f -- build/output.log"
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 59,
+      "section": "Undo or edit unpublished commits",
+      "backend": "git",
+      "example": "git -C \"$REPO\" reset --soft HEAD~1"
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 60,
+      "section": "Undo or edit unpublished commits",
+      "backend": "git",
+      "example": "git -C \"$REPO\" commit --amend --file \"$RUN/commit.txt\""
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 62,
+      "section": "Undo or edit unpublished commits",
+      "backend": "git",
+      "example": "git -C \"$REPO\" commit --fixup=\"$COMMIT_OID\""
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 69,
+      "section": "Undo or edit unpublished commits",
+      "backend": "git",
+      "example": "git -C \"$REPO\" commit --allow-empty --only --file \"$RUN/amend.txt\""
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 71,
+      "section": "Undo or edit unpublished commits",
+      "backend": "git",
+      "example": "git -C \"$REPO\" log --format=%B \"$BASE_OID..HEAD\""
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 77,
+      "section": "Undo or edit unpublished commits",
+      "backend": "git",
+      "example": "git -C \"$REPO\" reset --soft \"$BASE_OID\""
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 78,
+      "section": "Undo or edit unpublished commits",
+      "backend": "git",
+      "example": "git -C \"$REPO\" commit --file \"$RUN/commit.txt\""
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 79,
+      "section": "Undo or edit unpublished commits",
+      "backend": "git",
+      "example": "git -C \"$REPO\" -c rebase.autoStash=false -c rebase.updateRefs=false rebase --onto \"$COMMIT_OID~1\" \"$COMMIT_OID\""
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 90,
+      "section": "Undo published commits",
+      "backend": "git",
+      "example": "git -C \"$REPO\" revert --no-commit \"$COMMIT_OID\""
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 91,
+      "section": "Undo published commits",
+      "backend": "git",
+      "example": "git -C \"$REPO\" revert --no-commit -m 1 \"$MERGE_OID\""
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 92,
+      "section": "Undo published commits",
+      "backend": "git",
+      "example": "git -C \"$REPO\" commit --file \"$RUN/commit.txt\""
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 101,
+      "section": "Commit on the wrong branch",
+      "backend": "git",
+      "example": "git -C \"$REPO\" log --oneline \"$WRONG_BASE..HEAD\""
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 102,
+      "section": "Commit on the wrong branch",
+      "backend": "git",
+      "example": "git -C \"$REPO\" branch feat/SECT-123-moved"
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 103,
+      "section": "Commit on the wrong branch",
+      "backend": "git",
+      "example": "git -C \"$REPO\" reset --keep \"$WRONG_BASE\""
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 104,
+      "section": "Commit on the wrong branch",
+      "backend": "git",
+      "example": "git -C \"$REPO\" switch feat/SECT-123-moved"
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 114,
+      "section": "Recover lost commits or branches",
+      "backend": "git",
+      "example": "git -C \"$REPO\" reflog --date=iso -n 30"
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 115,
+      "section": "Recover lost commits or branches",
+      "backend": "git",
+      "example": "git -C \"$REPO\" log -1 --stat \"$COMMIT_OID\""
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 116,
+      "section": "Recover lost commits or branches",
+      "backend": "git",
+      "example": "git -C \"$REPO\" branch recovered/SECT-123 \"$COMMIT_OID\""
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 128,
+      "section": "Backport or copy a commit",
+      "backend": "git",
+      "example": "git -C \"$REPO\" fetch --no-tags origin release/1.x"
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 129,
+      "section": "Backport or copy a commit",
+      "backend": "git",
+      "example": "git -C \"$REPO\" switch -c backport/SECT-123 origin/release/1.x --no-track"
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 130,
+      "section": "Backport or copy a commit",
+      "backend": "git",
+      "example": "git -C \"$REPO\" cherry-pick -x \"$COMMIT_OID\""
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 143,
+      "section": "A secret was committed",
+      "backend": "git",
+      "example": "git -C \"$REPO\" fetch --all"
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 144,
+      "section": "A secret was committed",
+      "backend": "git",
+      "example": "git -C \"$REPO\" branch -r --contains \"$COMMIT_OID\""
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 146,
+      "section": "A secret was committed",
+      "backend": "git",
+      "example": "git -C \"$REPO\" rm --cached -- config/secrets.env"
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 147,
+      "section": "A secret was committed",
+      "backend": "git",
+      "example": "git -C \"$REPO\" commit --fixup=\"$COMMIT_OID\""
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 156,
+      "section": "A secret was committed",
+      "backend": "git",
+      "example": "git -C \"$REPO\" reflog expire --expire-unreachable=now HEAD \"refs/heads/$BRANCH\""
+    },
+    {
+      "file": "references/git/history.md",
+      "line": 157,
+      "section": "A secret was committed",
+      "backend": "git",
+      "example": "git -C \"$REPO\" gc --prune=now"
+    },
+    {
+      "file": "references/git/rebase.md",
+      "line": 30,
+      "section": "Inspect",
+      "backend": "git",
+      "example": "git -C \"$REPO\" status --porcelain=v1 --branch --untracked-files=all"
+    },
+    {
+      "file": "references/git/rebase.md",
+      "line": 31,
+      "section": "Inspect",
+      "backend": "git",
+      "example": "BRANCH=$(git -C \"$REPO\" branch --show-current)"
+    },
+    {
+      "file": "references/git/rebase.md",
+      "line": 32,
+      "section": "Inspect",
+      "backend": "git",
+      "example": "git -C \"$REPO\" remote -v"
+    },
+    {
+      "file": "references/git/rebase.md",
+      "line": 35,
+      "section": "Inspect",
+      "backend": "git",
+      "example": "git -C \"$REPO\" ls-remote --symref \"$REMOTE\" HEAD"
+    },
+    {
+      "file": "references/git/rebase.md",
+      "line": 44,
+      "section": "Fetch the base and record recovery points",
+      "backend": "git",
+      "example": "git -C \"$REPO\" fetch --no-tags \"$REMOTE\" \"+refs/heads/$BASE:refs/remotes/$REMOTE/$BASE\""
+    },
+    {
+      "file": "references/git/rebase.md",
+      "line": 45,
+      "section": "Fetch the base and record recovery points",
+      "backend": "git",
+      "example": "OLD_HEAD=$(git -C \"$REPO\" rev-parse --verify HEAD)"
+    },
+    {
+      "file": "references/git/rebase.md",
+      "line": 46,
+      "section": "Fetch the base and record recovery points",
+      "backend": "git",
+      "example": "OLD_BASE=$(git -C \"$REPO\" merge-base \"refs/remotes/$REMOTE/$BASE\" HEAD)"
+    },
+    {
+      "file": "references/git/rebase.md",
+      "line": 47,
+      "section": "Fetch the base and record recovery points",
+      "backend": "git",
+      "example": "git -C \"$REPO\" update-ref \"refs/git-workflows/recovery/rebase/$OLD_HEAD\" \"$OLD_HEAD\""
+    },
+    {
+      "file": "references/git/rebase.md",
+      "line": 48,
+      "section": "Fetch the base and record recovery points",
+      "backend": "git",
+      "example": "git -C \"$REPO\" log --oneline --merges \"$OLD_BASE..HEAD\""
+    },
+    {
+      "file": "references/git/rebase.md",
+      "line": 49,
+      "section": "Fetch the base and record recovery points",
+      "backend": "git",
+      "example": "git -C \"$REPO\" ls-remote --heads \"$PUSH_REMOTE\" \"refs/heads/$BRANCH\""
+    },
+    {
+      "file": "references/git/rebase.md",
+      "line": 61,
+      "section": "Fetch the base and record recovery points",
+      "backend": "git",
+      "example": "git -C \"$REPO\" fetch --no-tags \"$PUSH_REMOTE\" \"refs/heads/$BRANCH\""
+    },
+    {
+      "file": "references/git/rebase.md",
+      "line": 62,
+      "section": "Fetch the base and record recovery points",
+      "backend": "git",
+      "example": "PUBLISHED_OID=$(git -C \"$REPO\" rev-parse --verify FETCH_HEAD)"
+    },
+    {
+      "file": "references/git/rebase.md",
+      "line": 63,
+      "section": "Fetch the base and record recovery points",
+      "backend": "git",
+      "example": "git -C \"$REPO\" merge-base --is-ancestor \"$PUBLISHED_OID\" HEAD"
+    },
+    {
+      "file": "references/git/rebase.md",
+      "line": 75,
+      "section": "Rebase",
+      "backend": "git",
+      "example": "git -C \"$REPO\" -c rebase.autoStash=false -c rebase.updateRefs=false rebase \"refs/remotes/$REMOTE/$BASE\""
+    },
+    {
+      "file": "references/git/rebase.md",
+      "line": 81,
+      "section": "Rebase",
+      "backend": "git",
+      "example": "git -C \"$REPO\" -c rebase.autoStash=false -c rebase.updateRefs=false rebase --onto \"refs/remotes/$REMOTE/$BASE\" \"$OLD_PARENT\""
+    },
+    {
+      "file": "references/git/rebase.md",
+      "line": 92,
+      "section": "Conflicts",
+      "backend": "git",
+      "example": "git -C \"$REPO\" status"
+    },
+    {
+      "file": "references/git/rebase.md",
+      "line": 93,
+      "section": "Conflicts",
+      "backend": "git",
+      "example": "git -C \"$REPO\" diff --name-only --diff-filter=U"
+    },
+    {
+      "file": "references/git/rebase.md",
+      "line": 94,
+      "section": "Conflicts",
+      "backend": "git",
+      "example": "git -C \"$REPO\" --literal-pathspecs add -- src/example.py"
+    },
+    {
+      "file": "references/git/rebase.md",
+      "line": 108,
+      "section": "Verify",
+      "backend": "git",
+      "example": "git -C \"$REPO\" status --porcelain=v1 --branch --untracked-files=all"
+    },
+    {
+      "file": "references/git/rebase.md",
+      "line": 109,
+      "section": "Verify",
+      "backend": "git",
+      "example": "git -C \"$REPO\" merge-base --is-ancestor \"refs/remotes/$REMOTE/$BASE\" HEAD"
+    },
+    {
+      "file": "references/git/rebase.md",
+      "line": 110,
+      "section": "Verify",
+      "backend": "git",
+      "example": "git -C \"$REPO\" range-diff \"$OLD_BASE..$OLD_HEAD\" \"refs/remotes/$REMOTE/$BASE..HEAD\""
+    },
+    {
+      "file": "references/git/rebase.md",
+      "line": 111,
+      "section": "Verify",
+      "backend": "git",
+      "example": "git -C \"$REPO\" log --oneline \"refs/remotes/$REMOTE/$BASE..HEAD\""
+    },
+    {
+      "file": "references/git/rebase.md",
+      "line": 124,
+      "section": "Publish the rebased branch",
+      "backend": "git",
+      "example": "git -C \"$REPO\" push --no-follow-tags --force-with-lease=\"refs/heads/$BRANCH:$PUBLISHED_OID\" \"$PUSH_REMOTE\" \"refs/heads/$BRANCH:refs/heads/$BRANCH\""
+    },
+    {
+      "file": "references/git/worktree-helper.md",
+      "line": 30,
+      "section": "Set up",
+      "backend": "git",
+      "example": "ROOT=$(git -C \"$REPO\" worktree list --porcelain | sed -n '1s/^worktree //p')"
+    },
+    {
+      "file": "references/git/worktree-helper.md",
+      "line": 34,
+      "section": "Set up",
       "backend": "python3",
       "example": "python3 \"$SKILL/scripts/worktrees.py\" inspect --repo \"$REPO\""
     },
     {
-      "file": "references/git/worktree-lifecycle.md",
-      "line": 138,
-      "section": "Command examples",
-      "backend": "python3",
-      "example": "python3 \"$SKILL/scripts/worktrees.py\" create --repo \"$REPO\" --state-dir \"$STATE\" --run-id worker --owner \"$OWNER\" --task-id change --branch agent/change --path \"$TREE\" --base-oid \"$BASE_OID\" --target-ref refs/heads/main"
+      "file": "references/git/worktree-helper.md",
+      "line": 40,
+      "section": "Work in an owned worktree",
+      "backend": "git",
+      "example": "BASE_OID=$(git -C \"$REPO\" rev-parse --verify --end-of-options 'refs/heads/main^{commit}')"
     },
     {
-      "file": "references/git/worktree-lifecycle.md",
-      "line": 139,
-      "section": "Command examples",
+      "file": "references/git/worktree-helper.md",
+      "line": 41,
+      "section": "Work in an owned worktree",
       "backend": "python3",
-      "example": "python3 \"$SKILL/scripts/worktrees.py\" checkpoint --repo \"$REPO\" --state-dir \"$STATE\" --run-id worker --owner \"$OWNER\""
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" create --repo \"$REPO\" --state-dir \"$STATE\" --run-id SECT-123 --owner \"$OWNER\" --task-id SECT-123 --branch feat/SECT-123-change --base-oid \"$BASE_OID\" --target-ref refs/heads/main"
     },
     {
-      "file": "references/git/worktree-lifecycle.md",
-      "line": 145,
-      "section": "Command examples",
+      "file": "references/git/worktree-helper.md",
+      "line": 42,
+      "section": "Work in an owned worktree",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" checkpoint --repo \"$REPO\" --state-dir \"$STATE\" --run-id SECT-123 --owner \"$OWNER\""
+    },
+    {
+      "file": "references/git/worktree-helper.md",
+      "line": 50,
+      "section": "Work in an owned worktree",
       "backend": "git",
       "example": "EXPECTED_HEAD=$(git -C \"$TREE\" rev-parse --verify HEAD)"
     },
     {
-      "file": "references/git/worktree-lifecycle.md",
-      "line": 146,
-      "section": "Command examples",
+      "file": "references/git/worktree-helper.md",
+      "line": 51,
+      "section": "Work in an owned worktree",
       "backend": "git",
       "example": "INCOMING_OID=$(git -C \"$REPO\" rev-parse --verify --end-of-options 'refs/heads/main^{commit}')"
     },
     {
-      "file": "references/git/worktree-lifecycle.md",
-      "line": 147,
-      "section": "Command examples",
-      "backend": "python3",
-      "example": "python3 \"$SKILL/scripts/worktrees.py\" sync --repo \"$REPO\" --state-dir \"$STATE\" --run-id worker --owner \"$OWNER\" --target-oid \"$INCOMING_OID\" --expected-head \"$EXPECTED_HEAD\""
-    },
-    {
-      "file": "references/git/worktree-lifecycle.md",
-      "line": 149,
-      "section": "Command examples",
-      "backend": "python3",
-      "example": "python3 \"$SKILL/scripts/worktrees.py\" finish-merge --repo \"$REPO\" --state-dir \"$STATE\" --run-id worker --owner \"$OWNER\" --message 'Merge reviewed target changes'"
-    },
-    {
-      "file": "references/github/change-requests.md",
-      "line": 45,
-      "section": "Read and create commands",
-      "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/pulls\" --raw-field state=open --raw-field head=\"$HEAD_OWNER:$SOURCE_BRANCH\" --raw-field base=\"$TARGET_BRANCH\" --field per_page=100 --field page=1"
-    },
-    {
-      "file": "references/github/change-requests.md",
-      "line": 46,
-      "section": "Read and create commands",
-      "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/pulls/$I\" > \"$RUN/pr-before.json\""
-    },
-    {
-      "file": "references/github/change-requests.md",
-      "line": 47,
-      "section": "Read and create commands",
-      "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/pulls/$I/commits\" --field per_page=100 --field page=1"
-    },
-    {
-      "file": "references/github/change-requests.md",
-      "line": 48,
-      "section": "Read and create commands",
-      "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/pulls/$I/files\" --field per_page=100 --field page=1"
-    },
-    {
-      "file": "references/github/change-requests.md",
-      "line": 51,
-      "section": "Read and create commands",
-      "backend": "jq",
-      "example": "jq -n --arg head \"$HEAD_OWNER:$SOURCE_BRANCH\" --arg base \"$TARGET_BRANCH\" --arg title 'Reject expired tokens' --rawfile body \"$RUN/pr-description.md\" '{head:$head,base:$base,title:$title,body:$body,draft:true}' > \"$RUN/create-pr.json\""
-    },
-    {
-      "file": "references/github/change-requests.md",
+      "file": "references/git/worktree-helper.md",
       "line": 52,
+      "section": "Work in an owned worktree",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" sync --repo \"$REPO\" --state-dir \"$STATE\" --run-id SECT-123 --owner \"$OWNER\" --target-oid \"$INCOMING_OID\" --expected-head \"$EXPECTED_HEAD\""
+    },
+    {
+      "file": "references/git/worktree-helper.md",
+      "line": 57,
+      "section": "Work in an owned worktree",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" finish-merge --repo \"$REPO\" --state-dir \"$STATE\" --run-id SECT-123 --owner \"$OWNER\" --message \"Merge branch 'main' into feat/SECT-123-change\""
+    },
+    {
+      "file": "references/git/worktree-helper.md",
+      "line": 66,
+      "section": "Trial-merge and validate",
+      "backend": "git",
+      "example": "SOURCE_OID=$(git -C \"$REPO\" rev-parse --verify --end-of-options 'refs/heads/feat/SECT-123-change^{commit}')"
+    },
+    {
+      "file": "references/git/worktree-helper.md",
+      "line": 67,
+      "section": "Trial-merge and validate",
+      "backend": "git",
+      "example": "TARGET_OID=$(git -C \"$REPO\" rev-parse --verify --end-of-options 'refs/heads/main^{commit}')"
+    },
+    {
+      "file": "references/git/worktree-helper.md",
+      "line": 68,
+      "section": "Trial-merge and validate",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" preflight --repo \"$REPO\" --source-oid \"$SOURCE_OID\" --target-oid \"$TARGET_OID\""
+    },
+    {
+      "file": "references/git/worktree-helper.md",
+      "line": 69,
+      "section": "Trial-merge and validate",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" prepare-candidate --repo \"$REPO\" --state-dir \"$STATE\" --run-id SECT-123-candidate --owner \"$OWNER\" --task-id SECT-123 --branch integration/SECT-123 --source-ref refs/heads/feat/SECT-123-change --target-ref refs/heads/main"
+    },
+    {
+      "file": "references/git/worktree-helper.md",
+      "line": 70,
+      "section": "Trial-merge and validate",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" finish-merge --repo \"$REPO\" --state-dir \"$STATE\" --run-id SECT-123-candidate --owner \"$OWNER\" --message \"Merge branch 'feat/SECT-123-change'\""
+    },
+    {
+      "file": "references/git/worktree-helper.md",
+      "line": 80,
+      "section": "Trial-merge and validate",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" validate --repo \"$REPO\" --state-dir \"$STATE\" --run-id SECT-123-candidate --owner \"$OWNER\" --checks \"$STATE/checks.json\""
+    },
+    {
+      "file": "references/git/worktree-helper.md",
+      "line": 81,
+      "section": "Trial-merge and validate",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" handover --repo \"$REPO\" --state-dir \"$STATE\" --run-id SECT-123-candidate --owner \"$OWNER\""
+    },
+    {
+      "file": "references/git/worktree-helper.md",
+      "line": 93,
+      "section": "Integrate into the target",
+      "backend": "git",
+      "example": "git -C \"$REPO\" switch main"
+    },
+    {
+      "file": "references/git/worktree-helper.md",
+      "line": 95,
+      "section": "Integrate into the target",
+      "backend": "git",
+      "example": "git -C \"$REPO\" merge --ff-only integration/SECT-123"
+    },
+    {
+      "file": "references/git/worktree-helper.md",
+      "line": 107,
+      "section": "Interrupted runs",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" resume --repo \"$REPO\" --state-dir \"$STATE\" --run-id SECT-123-candidate --owner \"$OWNER\" > \"$RUN/resume.json\""
+    },
+    {
+      "file": "references/git/worktree-helper.md",
+      "line": 108,
+      "section": "Interrupted runs",
+      "backend": "python3",
+      "example": "python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get(\"status\"), d.get(\"pending_intent\"), d.get(\"manifest\",{}).get(\"generation\"))' \"$RUN/resume.json\""
+    },
+    {
+      "file": "references/git/worktree-helper.md",
+      "line": 113,
+      "section": "Interrupted runs",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" reconcile --repo \"$REPO\" --state-dir \"$STATE\" --run-id SECT-123-candidate --owner \"$OWNER\" --expected-generation \"$GENERATION\""
+    },
+    {
+      "file": "references/git/worktree-helper.md",
+      "line": 125,
+      "section": "Remove the worktrees",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" cleanup --repo \"$REPO\" --state-dir \"$STATE\" --run-id SECT-123-candidate --owner \"$OWNER\""
+    },
+    {
+      "file": "references/git/worktree-helper.md",
+      "line": 130,
+      "section": "Remove the worktrees",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" remove --repo \"$REPO\" --state-dir \"$STATE\" --run-id SECT-123-candidate --owner \"$OWNER\" --expected-head \"$(git -C \"$CANDIDATE\" rev-parse --verify HEAD)\""
+    },
+    {
+      "file": "references/git/worktree-helper.md",
+      "line": 131,
+      "section": "Remove the worktrees",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" remove --repo \"$REPO\" --state-dir \"$STATE\" --run-id SECT-123 --owner \"$OWNER\" --expected-head \"$(git -C \"$TREE\" rev-parse --verify HEAD)\""
+    },
+    {
+      "file": "references/github/change-requests.md",
+      "line": 24,
+      "section": "Inspect",
+      "backend": "gh",
+      "example": "gh pr list --repo \"$H/$R\""
+    },
+    {
+      "file": "references/github/change-requests.md",
+      "line": 25,
+      "section": "Inspect",
+      "backend": "gh",
+      "example": "gh pr view \"$I\" --repo \"$H/$R\""
+    },
+    {
+      "file": "references/github/change-requests.md",
+      "line": 26,
+      "section": "Inspect",
+      "backend": "gh",
+      "example": "gh pr checkout \"$I\" --repo \"$H/$R\""
+    },
+    {
+      "file": "references/github/change-requests.md",
+      "line": 56,
       "section": "Read and create commands",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method POST \"repos/$R/pulls\" --input \"$RUN/create-pr.json\" > \"$RUN/created-pr.json\""
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/pulls\" --raw-field state=open --raw-field head=\"$HEAD_OWNER:$SOURCE_BRANCH\" --jq 'map({number, title, draft, base: .base.ref})'"
+    },
+    {
+      "file": "references/github/change-requests.md",
+      "line": 57,
+      "section": "Read and create commands",
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/pulls/$I\" --jq '{number, state, draft, merged, mergeable, mergeable_state, head: {ref: .head.ref, sha: .head.sha}, base: .base.ref, node_id}' > \"$RUN/pr-before.json\""
     },
     {
       "file": "references/github/change-requests.md",
       "line": 58,
       "section": "Read and create commands",
       "backend": "gh",
-      "example": "gh pr create --repo \"$H/$R\" --head \"$HEAD_OWNER:$SOURCE_BRANCH\" --base \"$TARGET_BRANCH\" --title 'Reject expired tokens' --body-file \"$RUN/pr-description.md\" --draft"
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/pulls/$I/commits\" --field per_page=100 --field page=1 --jq 'map({sha, title: (.commit.message | split(\"\\n\")[0])})'"
     },
     {
       "file": "references/github/change-requests.md",
-      "line": 69,
+      "line": 59,
+      "section": "Read and create commands",
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/pulls/$I/files\" --field per_page=100 --field page=1 --jq 'map({filename, status, additions, deletions})'"
+    },
+    {
+      "file": "references/github/change-requests.md",
+      "line": 62,
+      "section": "Read and create commands",
+      "backend": "jq",
+      "example": "jq -n --arg head \"$HEAD_OWNER:$SOURCE_BRANCH\" --arg base \"$TARGET_BRANCH\" --arg title 'fix(auth): reject expired tokens [SECT-123]' --rawfile body \"$RUN/pr-description.md\" '{head:$head,base:$base,title:$title,body:$body}' > \"$RUN/create-pr.json\""
+    },
+    {
+      "file": "references/github/change-requests.md",
+      "line": 63,
+      "section": "Read and create commands",
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method POST \"repos/$R/pulls\" --input \"$RUN/create-pr.json\" --jq '{number, html_url, draft}'"
+    },
+    {
+      "file": "references/github/change-requests.md",
+      "line": 64,
+      "section": "Read and create commands",
+      "backend": "gh",
+      "example": "gh pr create --repo \"$H/$R\" --head \"$HEAD_OWNER:$SOURCE_BRANCH\" --base \"$TARGET_BRANCH\" --title 'fix(auth): reject expired tokens [SECT-123]' --body-file \"$RUN/pr-description.md\""
+    },
+    {
+      "file": "references/github/change-requests.md",
+      "line": 70,
       "section": "Modify and state commands",
       "backend": "jq",
       "example": "jq -n --rawfile body \"$RUN/pr-description.md\" '{body:$body}' > \"$RUN/update-pr.json\""
     },
     {
       "file": "references/github/change-requests.md",
-      "line": 70,
-      "section": "Modify and state commands",
-      "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method PATCH \"repos/$R/pulls/$I\" --input \"$RUN/update-pr.json\""
-    },
-    {
-      "file": "references/github/change-requests.md",
       "line": 71,
       "section": "Modify and state commands",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method PATCH \"repos/$R/pulls/$I\" --raw-field state=closed"
+      "example": "gh api --hostname \"$H\" --method PATCH \"repos/$R/pulls/$I\" --input \"$RUN/update-pr.json\" --jq '{number, state}'"
     },
     {
       "file": "references/github/change-requests.md",
       "line": 72,
       "section": "Modify and state commands",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method PATCH \"repos/$R/pulls/$I\" --raw-field state=open"
+      "example": "gh api --hostname \"$H\" --method PATCH \"repos/$R/pulls/$I\" --raw-field state=closed --jq '{number, state}'"
+    },
+    {
+      "file": "references/github/change-requests.md",
+      "line": 73,
+      "section": "Modify and state commands",
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method PATCH \"repos/$R/pulls/$I\" --raw-field state=open --jq '{number, state}'"
     },
     {
       "file": "references/github/change-requests.md",
       "line": 74,
       "section": "Modify and state commands",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method PATCH \"repos/$R/pulls/$I\" --raw-field base=\"$TARGET_BRANCH\""
+      "example": "gh api --hostname \"$H\" --method PATCH \"repos/$R/pulls/$I\" --raw-field base=\"$TARGET_BRANCH\" --jq '{number, base: .base.ref}'"
     },
     {
       "file": "references/github/change-requests.md",
-      "line": 76,
+      "line": 75,
       "section": "Modify and state commands",
       "backend": "gh",
       "example": "gh pr ready \"$I\" --repo \"$H/$R\""
     },
     {
       "file": "references/github/change-requests.md",
-      "line": 77,
+      "line": 76,
       "section": "Modify and state commands",
       "backend": "gh",
       "example": "gh pr ready \"$I\" --repo \"$H/$R\" --undo"
     },
     {
       "file": "references/github/change-requests.md",
+      "line": 78,
+      "section": "Modify and state commands",
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method POST \"repos/$R/pulls/$I/requested_reviewers\" --input \"$RUN/reviewers.json\" --jq '.requested_reviewers | map(.login)'"
+    },
+    {
+      "file": "references/github/change-requests.md",
       "line": 80,
       "section": "Modify and state commands",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method POST \"repos/$R/pulls/$I/requested_reviewers\" --input \"$RUN/reviewers.json\""
+      "example": "gh api --hostname \"$H\" --method POST \"repos/$R/issues/$I/labels\" --input \"$RUN/labels.json\" --jq 'map(.name)'"
     },
     {
       "file": "references/github/change-requests.md",
-      "line": 81,
+      "line": 82,
       "section": "Modify and state commands",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method DELETE \"repos/$R/pulls/$I/requested_reviewers\" --input \"$RUN/reviewers.json\""
+      "example": "gh api --hostname \"$H\" --method POST \"repos/$R/issues/$I/assignees\" --input \"$RUN/assignees.json\" --jq '.assignees | map(.login)'"
     },
     {
       "file": "references/github/change-requests.md",
-      "line": 83,
+      "line": 88,
       "section": "Modify and state commands",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method POST \"repos/$R/issues/$I/labels\" --input \"$RUN/labels.json\""
+      "example": "gh api --hostname \"$H\" --method DELETE \"repos/$R/pulls/$I/requested_reviewers\" --input \"$RUN/reviewers.json\" --jq '.number'"
     },
     {
       "file": "references/github/change-requests.md",
-      "line": 84,
+      "line": 89,
       "section": "Modify and state commands",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method DELETE \"repos/$R/issues/$I/labels/needs-triage\""
-    },
-    {
-      "file": "references/github/change-requests.md",
-      "line": 86,
-      "section": "Modify and state commands",
-      "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method POST \"repos/$R/issues/$I/assignees\" --input \"$RUN/assignees.json\""
-    },
-    {
-      "file": "references/github/change-requests.md",
-      "line": 92,
-      "section": "Review and merge commands",
-      "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/pulls/$I/reviews\" --field per_page=100 --field page=1"
-    },
-    {
-      "file": "references/github/change-requests.md",
-      "line": 93,
-      "section": "Review and merge commands",
-      "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/rules/branches/$TARGET_BRANCH\""
-    },
-    {
-      "file": "references/github/change-requests.md",
-      "line": 94,
-      "section": "Review and merge commands",
-      "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/branches/$TARGET_BRANCH\""
+      "example": "gh api --hostname \"$H\" --method DELETE \"repos/$R/issues/$I/labels/needs-triage\" --jq 'map(.name)'"
     },
     {
       "file": "references/github/change-requests.md",
       "line": 95,
       "section": "Review and merge commands",
-      "backend": "jq",
-      "example": "jq -n --arg sha \"$HEAD_OID\" '{commit_id:$sha,event:\"APPROVE\"}' > \"$RUN/approve.json\""
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/pulls/$I/reviews\" --field per_page=100 --field page=1 --jq 'map({id, state, user: .user.login, commit_id})'"
     },
     {
       "file": "references/github/change-requests.md",
       "line": 96,
       "section": "Review and merge commands",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method POST \"repos/$R/pulls/$I/reviews\" --input \"$RUN/approve.json\""
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/pulls/$I/requested_reviewers\" --jq '{users: (.users | map(.login)), teams: (.teams | map(.slug))}'"
+    },
+    {
+      "file": "references/github/change-requests.md",
+      "line": 97,
+      "section": "Review and merge commands",
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/rules/branches/$TARGET_BRANCH\""
     },
     {
       "file": "references/github/change-requests.md",
       "line": 98,
       "section": "Review and merge commands",
-      "backend": "jq",
-      "example": "jq -n --rawfile message \"$RUN/body.md\" '{message:$message}' > \"$RUN/dismiss.json\""
-    },
-    {
-      "file": "references/github/change-requests.md",
-      "line": 99,
-      "section": "Review and merge commands",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method PUT \"repos/$R/pulls/$I/reviews/$REVIEW_ID/dismissals\" --input \"$RUN/dismiss.json\""
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/branches/$TARGET_BRANCH\" --jq '.protection'"
     },
     {
       "file": "references/github/change-requests.md",
-      "line": 101,
-      "section": "Review and merge commands",
-      "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method PUT \"repos/$R/pulls/$I/update-branch\" --raw-field expected_head_sha=\"$HEAD_OID\""
-    },
-    {
-      "file": "references/github/change-requests.md",
-      "line": 109,
+      "line": 104,
       "section": "Review and merge commands",
       "backend": "jq",
-      "example": "jq -n --arg sha \"$HEAD_OID\" --arg method \"$METHOD\" '{sha:$sha,merge_method:$method}' > \"$RUN/merge.json\""
+      "example": "jq -n --arg sha \"$HEAD_OID\" '{commit_id:$sha,event:\"APPROVE\"}' > \"$RUN/approve.json\""
+    },
+    {
+      "file": "references/github/change-requests.md",
+      "line": 105,
+      "section": "Review and merge commands",
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method POST \"repos/$R/pulls/$I/reviews\" --input \"$RUN/approve.json\" --jq '{id, state}'"
     },
     {
       "file": "references/github/change-requests.md",
       "line": 110,
       "section": "Review and merge commands",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method PUT \"repos/$R/pulls/$I/merge\" --input \"$RUN/merge.json\""
+      "example": "gh api --hostname \"$H\" --method PUT \"repos/$R/pulls/$I/update-branch\" --raw-field expected_head_sha=\"$HEAD_OID\""
     },
     {
       "file": "references/github/change-requests.md",
-      "line": 112,
+      "line": 115,
+      "section": "Review and merge commands",
+      "backend": "jq",
+      "example": "jq -n --arg sha \"$HEAD_OID\" --arg method \"$METHOD\" --arg title 'fix(auth): reject expired tokens [SECT-123]' --rawfile message \"$RUN/body.md\" '{sha:$sha,merge_method:$method,commit_title:$title,commit_message:$message}' > \"$RUN/merge.json\""
+    },
+    {
+      "file": "references/github/change-requests.md",
+      "line": 116,
       "section": "Review and merge commands",
       "backend": "gh",
-      "example": "gh pr merge \"$I\" --repo \"$H/$R\" --auto --squash --match-head-commit \"$HEAD_OID\""
+      "example": "gh api --hostname \"$H\" --method PUT \"repos/$R/pulls/$I/merge\" --input \"$RUN/merge.json\" --jq '{merged, sha}'"
     },
     {
       "file": "references/github/change-requests.md",
-      "line": 113,
+      "line": 122,
+      "section": "Review and merge commands",
+      "backend": "gh",
+      "example": "gh pr merge \"$I\" --repo \"$H/$R\" --auto --\"$METHOD\" --match-head-commit \"$HEAD_OID\""
+    },
+    {
+      "file": "references/github/change-requests.md",
+      "line": 123,
       "section": "Review and merge commands",
       "backend": "gh",
       "example": "gh pr merge \"$I\" --repo \"$H/$R\" --disable-auto"
     },
     {
       "file": "references/github/change-requests.md",
-      "line": 114,
+      "line": 129,
       "section": "Review and merge commands",
-      "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/pulls/$I\""
+      "backend": "jq",
+      "example": "jq -n --rawfile message \"$RUN/body.md\" '{message:$message}' > \"$RUN/dismiss.json\""
     },
     {
       "file": "references/github/change-requests.md",
-      "line": 123,
+      "line": 130,
+      "section": "Review and merge commands",
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method PUT \"repos/$R/pulls/$I/reviews/$REVIEW_ID/dismissals\" --input \"$RUN/dismiss.json\" --jq '{id, state}'"
+    },
+    {
+      "file": "references/github/change-requests.md",
+      "line": 138,
       "section": "Merge queue commands",
       "backend": "jq",
       "example": "jq -n --rawfile query \"$SKILL/assets/graphql/github/queue-add.graphql\" --arg id \"$PR_NODE_ID\" --arg sha \"$HEAD_OID\" '{query:$query,variables:{pullRequestId:$id,expectedHeadOid:$sha}}' > \"$RUN/queue-add.json\""
     },
     {
       "file": "references/github/change-requests.md",
-      "line": 124,
+      "line": 139,
       "section": "Merge queue commands",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method POST graphql --input \"$RUN/queue-add.json\" > \"$RUN/queue-add-result.json\""
     },
     {
       "file": "references/github/change-requests.md",
-      "line": 125,
+      "line": 140,
       "section": "Merge queue commands",
       "backend": "jq",
       "example": "jq -e '(.errors // [] | length) == 0 and .data.enqueuePullRequest.mergeQueueEntry != null' \"$RUN/queue-add-result.json\""
     },
     {
       "file": "references/github/change-requests.md",
-      "line": 127,
+      "line": 145,
       "section": "Merge queue commands",
       "backend": "jq",
       "example": "jq -n --rawfile query \"$SKILL/assets/graphql/github/queue-remove.graphql\" --arg id \"$PR_NODE_ID\" '{query:$query,variables:{id:$id}}' > \"$RUN/queue-remove.json\""
     },
     {
       "file": "references/github/change-requests.md",
-      "line": 128,
+      "line": 146,
       "section": "Merge queue commands",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method POST graphql --input \"$RUN/queue-remove.json\""
     },
     {
       "file": "references/github/ci.md",
-      "line": 49,
-      "section": "Select and inspect",
+      "line": 24,
+      "section": "Logs and artifacts",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/commits/$HEAD_OID/check-runs\" --field per_page=100 --field page=1 > \"$RUN/check-runs.json\""
+      "example": "gh run view \"$Q\" --repo \"$H/$R\" --log-failed > \"$RUN/failed.txt\""
     },
     {
       "file": "references/github/ci.md",
-      "line": 50,
-      "section": "Select and inspect",
-      "backend": "jq",
-      "example": "jq -er '.check_runs | if length == 0 then error(\"no check runs\") else map({name,status,conclusion}) end' \"$RUN/check-runs.json\""
-    },
-    {
-      "file": "references/github/ci.md",
-      "line": 51,
-      "section": "Select and inspect",
+      "line": 26,
+      "section": "Logs and artifacts",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/commits/$HEAD_OID/status\" --field per_page=100 --field page=1"
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/actions/jobs/$J/logs\" --allow-escape-sequences > \"$RUN/job-log.txt\""
     },
     {
       "file": "references/github/ci.md",
-      "line": 52,
-      "section": "Select and inspect",
+      "line": 27,
+      "section": "Logs and artifacts",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/actions/runs\" --raw-field head_sha=\"$HEAD_OID\" --field per_page=100 --field page=1"
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/actions/runs/$Q/artifacts\" --field per_page=100 --field page=1 --jq '.artifacts | map({id, name, size_in_bytes, expired})'"
     },
     {
       "file": "references/github/ci.md",
-      "line": 53,
-      "section": "Select and inspect",
+      "line": 33,
+      "section": "Logs and artifacts",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/actions/runs/$Q\" > \"$RUN/run.json\""
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/actions/artifacts/$ARTIFACT_ID/zip\" --allow-escape-sequences > \"$RUN/artifacts.zip\""
     },
     {
       "file": "references/github/ci.md",
-      "line": 54,
-      "section": "Select and inspect",
-      "backend": "jq",
-      "example": "jq -er '.status | select(type == \"string\" and length > 0)' \"$RUN/run.json\""
+      "line": 34,
+      "section": "Logs and artifacts",
+      "backend": "python3",
+      "example": "python3 -m zipfile --list \"$RUN/artifacts.zip\""
     },
     {
       "file": "references/github/ci.md",
-      "line": 55,
-      "section": "Select and inspect",
-      "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/actions/runs/$Q/jobs\" --raw-field filter=all --field per_page=100 --field page=1"
-    },
-    {
-      "file": "references/github/ci.md",
-      "line": 56,
-      "section": "Select and inspect",
-      "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/actions/jobs/$J\""
-    },
-    {
-      "file": "references/github/ci.md",
-      "line": 57,
+      "line": 42,
       "section": "Select and inspect",
       "backend": "gh",
       "example": "gh pr checks \"$I\" --repo \"$H/$R\" --json name,state,bucket,workflow,event"
     },
     {
       "file": "references/github/ci.md",
-      "line": 58,
+      "line": 43,
       "section": "Select and inspect",
       "backend": "gh",
       "example": "gh run list --repo \"$H/$R\" --commit \"$HEAD_OID\" --json databaseId,name,event,status,conclusion,attempt"
     },
     {
       "file": "references/github/ci.md",
-      "line": 72,
-      "section": "Author and check configuration",
+      "line": 44,
+      "section": "Select and inspect",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/actions/workflows\" --field per_page=100 --field page=1"
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/commits/$HEAD_OID/check-runs\" --field per_page=100 --field page=1 > \"$RUN/check-runs.json\""
     },
     {
       "file": "references/github/ci.md",
-      "line": 73,
+      "line": 45,
+      "section": "Select and inspect",
+      "backend": "jq",
+      "example": "jq -er '.check_runs | if length == 0 then error(\"no check runs\") else map({id,name,status,conclusion}) end' \"$RUN/check-runs.json\""
+    },
+    {
+      "file": "references/github/ci.md",
+      "line": 46,
+      "section": "Select and inspect",
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/commits/$HEAD_OID/status\" --field per_page=100 --field page=1 --jq '.statuses | map({context, state})'"
+    },
+    {
+      "file": "references/github/ci.md",
+      "line": 47,
+      "section": "Select and inspect",
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/actions/runs\" --raw-field head_sha=\"$HEAD_OID\" --field per_page=100 --field page=1 --jq '.workflow_runs | map({id, name, event, status, conclusion})'"
+    },
+    {
+      "file": "references/github/ci.md",
+      "line": 48,
+      "section": "Select and inspect",
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/actions/runs/$Q\" > \"$RUN/run.json\""
+    },
+    {
+      "file": "references/github/ci.md",
+      "line": 49,
+      "section": "Select and inspect",
+      "backend": "jq",
+      "example": "jq -er '.status | select(type == \"string\" and length > 0)' \"$RUN/run.json\""
+    },
+    {
+      "file": "references/github/ci.md",
+      "line": 50,
+      "section": "Select and inspect",
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/actions/runs/$Q/jobs\" --raw-field filter=all --field per_page=100 --field page=1 --jq '.jobs | map({id, name, conclusion})'"
+    },
+    {
+      "file": "references/github/ci.md",
+      "line": 51,
+      "section": "Select and inspect",
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/actions/jobs/$J\" --jq '{id, name, conclusion, steps: [.steps[] | select(.conclusion == \"failure\") | .name]}'"
+    },
+    {
+      "file": "references/github/ci.md",
+      "line": 53,
+      "section": "Select and inspect",
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/rules/branches/$TARGET_BRANCH\" --jq 'map(select(.type == \"required_status_checks\"))'"
+    },
+    {
+      "file": "references/github/ci.md",
+      "line": 54,
+      "section": "Select and inspect",
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/branches/$TARGET_BRANCH\" --jq '.protection.required_status_checks'"
+    },
+    {
+      "file": "references/github/ci.md",
+      "line": 65,
+      "section": "Author and check configuration",
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/actions/workflows\" --field per_page=100 --field page=1 --jq '.workflows | map({id, name, path})'"
+    },
+    {
+      "file": "references/github/ci.md",
+      "line": 66,
       "section": "Author and check configuration",
       "backend": "gh",
       "example": "gh workflow view \"$WORKFLOW\" --repo \"$H/$R\" --ref \"$BRANCH\" --yaml"
     },
     {
       "file": "references/github/ci.md",
-      "line": 74,
+      "line": 67,
       "section": "Author and check configuration",
       "backend": "git",
       "example": "git -C \"$REPO\" diff --no-ext-diff --no-textconv -- .github/workflows"
     },
     {
       "file": "references/github/ci.md",
-      "line": 82,
+      "line": 73,
       "section": "Run, retry, cancel and approve",
       "backend": "jq",
       "example": "jq -n --arg ref \"$BRANCH\" '{ref:$ref}' > \"$RUN/dispatch.json\""
     },
     {
       "file": "references/github/ci.md",
-      "line": 83,
+      "line": 74,
       "section": "Run, retry, cancel and approve",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method POST \"repos/$R/actions/workflows/$WORKFLOW/dispatches\" --input \"$RUN/dispatch.json\""
     },
     {
       "file": "references/github/ci.md",
-      "line": 84,
+      "line": 75,
       "section": "Run, retry, cancel and approve",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method POST \"repos/$R/actions/runs/$Q/rerun\""
     },
     {
       "file": "references/github/ci.md",
-      "line": 85,
+      "line": 76,
       "section": "Run, retry, cancel and approve",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method POST \"repos/$R/actions/runs/$Q/rerun-failed-jobs\""
     },
     {
       "file": "references/github/ci.md",
-      "line": 86,
+      "line": 77,
       "section": "Run, retry, cancel and approve",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method POST \"repos/$R/actions/jobs/$J/rerun\""
     },
     {
       "file": "references/github/ci.md",
-      "line": 87,
+      "line": 78,
       "section": "Run, retry, cancel and approve",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method POST \"repos/$R/actions/runs/$Q/cancel\""
     },
     {
       "file": "references/github/ci.md",
-      "line": 89,
+      "line": 85,
       "section": "Run, retry, cancel and approve",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method POST \"repos/$R/actions/runs/$Q/approve\""
     },
     {
       "file": "references/github/ci.md",
-      "line": 91,
+      "line": 86,
       "section": "Run, retry, cancel and approve",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/actions/runs/$Q/pending_deployments\""
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/actions/runs/$Q/pending_deployments\" --jq 'map({environment: .environment.name, id: .environment.id})'"
     },
     {
       "file": "references/github/ci.md",
-      "line": 92,
+      "line": 87,
       "section": "Run, retry, cancel and approve",
       "backend": "jq",
       "example": "jq -n --argjson environment \"$ENVIRONMENT_ID\" --rawfile comment \"$RUN/body.md\" '{environment_ids:[$environment],state:\"approved\",comment:$comment}' > \"$RUN/deployment.json\""
     },
     {
       "file": "references/github/ci.md",
-      "line": 93,
+      "line": 88,
       "section": "Run, retry, cancel and approve",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method POST \"repos/$R/actions/runs/$Q/pending_deployments\" --input \"$RUN/deployment.json\""
     },
     {
-      "file": "references/github/ci.md",
-      "line": 107,
-      "section": "Fetch logs and artifacts",
-      "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/actions/jobs/$J/logs\" --allow-escape-sequences > \"$RUN/job-log.txt\""
-    },
-    {
-      "file": "references/github/ci.md",
-      "line": 108,
-      "section": "Fetch logs and artifacts",
-      "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/actions/runs/$Q/artifacts\" --field per_page=100 --field page=1"
-    },
-    {
-      "file": "references/github/ci.md",
-      "line": 109,
-      "section": "Fetch logs and artifacts",
-      "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/actions/artifacts/$ARTIFACT_ID/zip\" --allow-escape-sequences > \"$RUN/artifacts.zip\""
-    },
-    {
-      "file": "references/github/ci.md",
-      "line": 111,
-      "section": "Fetch logs and artifacts",
-      "backend": "python3",
-      "example": "python3 -m zipfile --list \"$RUN/artifacts.zip\""
-    },
-    {
       "file": "references/github/environment.md",
-      "line": 40,
-      "section": "Commands",
-      "backend": "bash",
-      "example": "bash \"$SKILL/scripts/install.sh\" --check-local"
-    },
-    {
-      "file": "references/github/environment.md",
-      "line": 41,
+      "line": 28,
       "section": "Commands",
       "backend": "bash",
       "example": "bash \"$SKILL/scripts/install.sh\" --check github"
+    },
+    {
+      "file": "references/github/environment.md",
+      "line": 29,
+      "section": "Commands",
+      "backend": "gh",
+      "example": "gh --version"
+    },
+    {
+      "file": "references/github/environment.md",
+      "line": 30,
+      "section": "Commands",
+      "backend": "gh",
+      "example": "gh auth status --hostname \"$H\" --no-refresh"
+    },
+    {
+      "file": "references/github/environment.md",
+      "line": 31,
+      "section": "Commands",
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method GET user --jq '{id, login}'"
+    },
+    {
+      "file": "references/github/environment.md",
+      "line": 34,
+      "section": "Commands",
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R\" --jq '{id, full_name, default_branch, private, permissions, allow_merge_commit, allow_squash_merge, allow_rebase_merge, delete_branch_on_merge}'"
+    },
+    {
+      "file": "references/github/environment.md",
+      "line": 35,
+      "section": "Commands",
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method GET meta --jq '{installed_version}'"
     },
     {
       "file": "references/github/environment.md",
@@ -1096,1502 +1719,1390 @@
       "example": "bash \"$SKILL/scripts/install.sh\" --install-system github"
     },
     {
-      "file": "references/github/environment.md",
-      "line": 43,
-      "section": "Commands",
-      "backend": "git",
-      "example": "git --version"
-    },
-    {
-      "file": "references/github/environment.md",
-      "line": 44,
-      "section": "Commands",
-      "backend": "gh",
-      "example": "gh --version"
-    },
-    {
-      "file": "references/github/environment.md",
-      "line": 45,
-      "section": "Commands",
-      "backend": "jq",
-      "example": "jq --version"
-    },
-    {
-      "file": "references/github/environment.md",
-      "line": 46,
-      "section": "Commands",
-      "backend": "git",
-      "example": "git -C \"$REPO\" rev-parse --path-format=absolute --show-toplevel --git-common-dir"
-    },
-    {
-      "file": "references/github/environment.md",
-      "line": 47,
-      "section": "Commands",
-      "backend": "git",
-      "example": "git -C \"$REPO\" worktree list --porcelain -z"
-    },
-    {
-      "file": "references/github/environment.md",
-      "line": 48,
-      "section": "Commands",
-      "backend": "git",
-      "example": "git -C \"$REPO\" status --porcelain=v1 -z"
-    },
-    {
-      "file": "references/github/environment.md",
-      "line": 49,
-      "section": "Commands",
-      "backend": "git",
-      "example": "git -C \"$REPO\" symbolic-ref --quiet HEAD"
-    },
-    {
-      "file": "references/github/environment.md",
-      "line": 50,
-      "section": "Commands",
-      "backend": "git",
-      "example": "git -C \"$REPO\" rev-parse --verify HEAD"
-    },
-    {
-      "file": "references/github/environment.md",
-      "line": 52,
-      "section": "Commands",
-      "backend": "git",
-      "example": "git -C \"$REPO\" remote get-url --all origin"
-    },
-    {
-      "file": "references/github/environment.md",
-      "line": 53,
-      "section": "Commands",
-      "backend": "git",
-      "example": "git -C \"$REPO\" remote get-url --push --all origin"
-    },
-    {
-      "file": "references/github/environment.md",
-      "line": 54,
-      "section": "Commands",
-      "backend": "gh",
-      "example": "gh auth status --hostname \"$H\" --no-refresh"
-    },
-    {
-      "file": "references/github/environment.md",
-      "line": 56,
-      "section": "Commands",
-      "backend": "gh",
-      "example": "gh auth login --hostname \"$H\""
-    },
-    {
-      "file": "references/github/environment.md",
-      "line": 57,
-      "section": "Commands",
-      "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET user"
-    },
-    {
-      "file": "references/github/environment.md",
-      "line": 58,
-      "section": "Commands",
-      "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R\""
-    },
-    {
-      "file": "references/github/environment.md",
-      "line": 59,
-      "section": "Commands",
-      "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET meta"
-    },
-    {
       "file": "references/github/review.md",
-      "line": 34,
+      "line": 30,
       "section": "Collect context",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/pulls/$I\" > \"$RUN/review-pr.json\""
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/pulls/$I\" --jq '{title, body, state, draft, head: .head.sha, base: .base.ref}' > \"$RUN/review-pr.json\""
     },
     {
       "file": "references/github/review.md",
-      "line": 35,
+      "line": 31,
       "section": "Collect context",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method GET \"repos/$R/pulls/$I/files\" --field per_page=100 --field page=1 > \"$RUN/files-page-1.json\""
     },
     {
       "file": "references/github/review.md",
-      "line": 36,
+      "line": 32,
       "section": "Collect context",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/pulls/$I/comments\" --field per_page=100 --field page=1 > \"$RUN/review-comments-page-1.json\""
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/pulls/$I/comments\" --field per_page=100 --field page=1 --jq 'map({id, path, line, user: .user.login, body, in_reply_to_id})'"
     },
     {
       "file": "references/github/review.md",
-      "line": 37,
+      "line": 33,
       "section": "Collect context",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/issues/$I/comments\" --field per_page=100 --field page=1 > \"$RUN/comments-page-1.json\""
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/issues/$I/comments\" --field per_page=100 --field page=1 --jq 'map({id, user: .user.login, body})'"
     },
     {
       "file": "references/github/review.md",
-      "line": 38,
+      "line": 34,
       "section": "Collect context",
       "backend": "jq",
       "example": "jq -n --rawfile query \"$SKILL/assets/graphql/github/review-threads.graphql\" --arg owner \"${R%/*}\" --arg name \"${R#*/}\" --argjson number \"$I\" '{query:$query,variables:{owner:$owner,name:$name,number:$number}}' > \"$RUN/threads-request.json\""
     },
     {
       "file": "references/github/review.md",
-      "line": 39,
+      "line": 35,
       "section": "Collect context",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method POST graphql --input \"$RUN/threads-request.json\" > \"$RUN/threads.json\""
     },
     {
       "file": "references/github/review.md",
-      "line": 40,
+      "line": 36,
       "section": "Collect context",
       "backend": "jq",
       "example": "jq -e '(.errors // [] | length) == 0 and .data.repository.pullRequest != null' \"$RUN/threads.json\""
     },
     {
       "file": "references/github/review.md",
-      "line": 55,
-      "section": "General comments",
-      "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/issues/$I/comments\" --field per_page=100 --field page=1"
+      "line": 47,
+      "section": "Collect context",
+      "backend": "git",
+      "example": "git -C \"$REPO\" fetch --no-tags origin \"+refs/pull/$I/head:refs/remotes/review/$I\""
     },
     {
       "file": "references/github/review.md",
-      "line": 56,
-      "section": "General comments",
-      "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/issues/comments/$N\""
+      "line": 48,
+      "section": "Collect context",
+      "backend": "git",
+      "example": "git -C \"$REPO\" rev-parse refs/remotes/review/$I"
     },
     {
       "file": "references/github/review.md",
-      "line": 57,
-      "section": "General comments",
-      "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method POST \"repos/$R/issues/$I/comments\" --input \"$RUN/body.json\""
-    },
-    {
-      "file": "references/github/review.md",
-      "line": 58,
-      "section": "General comments",
-      "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method PATCH \"repos/$R/issues/comments/$N\" --input \"$RUN/body.json\""
+      "line": 49,
+      "section": "Collect context",
+      "backend": "git",
+      "example": "git -C \"$ROOT\" worktree add --detach \"$ROOT/.worktrees/review-$I\" \"refs/remotes/review/$I\""
     },
     {
       "file": "references/github/review.md",
       "line": 59,
-      "section": "General comments",
-      "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method DELETE \"repos/$R/issues/comments/$N\""
-    },
-    {
-      "file": "references/github/review.md",
-      "line": 60,
       "section": "General comments",
       "backend": "gh",
       "example": "gh pr comment \"$I\" --repo \"$H/$R\" --body-file \"$RUN/body.md\""
     },
     {
       "file": "references/github/review.md",
-      "line": 71,
-      "section": "Inline comments",
-      "backend": "jq",
-      "example": "jq -e '.status == \"success\" and .result.side != null' \"$RUN/position-result.json\""
-    },
-    {
-      "file": "references/github/review.md",
-      "line": 72,
-      "section": "Inline comments",
-      "backend": "jq",
-      "example": "jq -n --rawfile body \"$RUN/body.md\" --slurpfile position \"$RUN/position-result.json\" '$position[0].result + {body:$body}' > \"$RUN/inline.json\""
-    },
-    {
-      "file": "references/github/review.md",
-      "line": 73,
-      "section": "Inline comments",
+      "line": 60,
+      "section": "General comments",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method POST \"repos/$R/pulls/$I/comments\" --input \"$RUN/inline.json\""
+      "example": "gh api --hostname \"$H\" --method POST \"repos/$R/issues/$I/comments\" --input \"$RUN/body.json\" --jq '{id, html_url}'"
     },
     {
       "file": "references/github/review.md",
-      "line": 74,
-      "section": "Inline comments",
+      "line": 61,
+      "section": "General comments",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/pulls/comments/$N\""
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/issues/$I/comments\" --field per_page=100 --field page=1 > \"$RUN/notes-page-1.json\""
+    },
+    {
+      "file": "references/github/review.md",
+      "line": 62,
+      "section": "General comments",
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/issues/comments/$N\" --jq '{id, user: .user.login, body}'"
+    },
+    {
+      "file": "references/github/review.md",
+      "line": 63,
+      "section": "General comments",
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method PATCH \"repos/$R/issues/comments/$N\" --input \"$RUN/body.json\" --jq '{id}'"
+    },
+    {
+      "file": "references/github/review.md",
+      "line": 67,
+      "section": "General comments",
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method DELETE \"repos/$R/issues/comments/$N\""
     },
     {
       "file": "references/github/review.md",
       "line": 75,
       "section": "Inline comments",
-      "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method PATCH \"repos/$R/pulls/comments/$N\" --input \"$RUN/body.json\""
+      "backend": "jq",
+      "example": "jq -n --arg sha \"$HEAD_OID\" --arg path \"$FILE_PATH\" --argjson line 42 --rawfile body \"$RUN/body.md\" '{commit_id:$sha,path:$path,line:$line,side:\"RIGHT\",body:$body}' > \"$RUN/inline.json\""
     },
     {
       "file": "references/github/review.md",
       "line": 76,
       "section": "Inline comments",
       "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method POST \"repos/$R/pulls/$I/comments\" --input \"$RUN/inline.json\" --jq '{id, path, line}'"
+    },
+    {
+      "file": "references/github/review.md",
+      "line": 82,
+      "section": "Inline comments",
+      "backend": "jq",
+      "example": "jq -e '.status == \"success\" and .result.side != null' \"$RUN/position-result.json\""
+    },
+    {
+      "file": "references/github/review.md",
+      "line": 83,
+      "section": "Inline comments",
+      "backend": "jq",
+      "example": "jq -n --rawfile body \"$RUN/body.md\" --slurpfile position \"$RUN/position-result.json\" '$position[0].result + {body:$body}' > \"$RUN/inline.json\""
+    },
+    {
+      "file": "references/github/review.md",
+      "line": 89,
+      "section": "Inline comments",
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/pulls/comments/$N\" --jq '{id, path, line, body}'"
+    },
+    {
+      "file": "references/github/review.md",
+      "line": 90,
+      "section": "Inline comments",
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method PATCH \"repos/$R/pulls/comments/$N\" --input \"$RUN/body.json\" --jq '{id}'"
+    },
+    {
+      "file": "references/github/review.md",
+      "line": 94,
+      "section": "Inline comments",
+      "backend": "gh",
       "example": "gh api --hostname \"$H\" --method DELETE \"repos/$R/pulls/comments/$N\""
     },
     {
       "file": "references/github/review.md",
-      "line": 87,
+      "line": 103,
       "section": "Replies and resolution",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method POST \"repos/$R/pulls/$I/comments/$N/replies\" --input \"$RUN/body.json\""
+      "example": "gh api --hostname \"$H\" --method POST \"repos/$R/pulls/$I/comments/$N/replies\" --input \"$RUN/body.json\" --jq '{id}'"
     },
     {
       "file": "references/github/review.md",
-      "line": 88,
+      "line": 104,
       "section": "Replies and resolution",
       "backend": "jq",
       "example": "jq -n --rawfile query \"$SKILL/assets/graphql/github/thread-resolve.graphql\" --arg id \"$THREAD_ID\" '{query:$query,variables:{threadId:$id}}' > \"$RUN/resolve.json\""
     },
     {
       "file": "references/github/review.md",
-      "line": 89,
+      "line": 105,
       "section": "Replies and resolution",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method POST graphql --input \"$RUN/resolve.json\" > \"$RUN/resolve-result.json\""
     },
     {
       "file": "references/github/review.md",
-      "line": 90,
+      "line": 106,
       "section": "Replies and resolution",
       "backend": "jq",
       "example": "jq -e '(.errors // [] | length) == 0 and .data.resolveReviewThread.thread.isResolved == true' \"$RUN/resolve-result.json\""
     },
     {
       "file": "references/github/review.md",
-      "line": 91,
+      "line": 110,
       "section": "Replies and resolution",
       "backend": "jq",
       "example": "jq -n --rawfile query \"$SKILL/assets/graphql/github/thread-unresolve.graphql\" --arg id \"$THREAD_ID\" '{query:$query,variables:{threadId:$id}}' > \"$RUN/unresolve.json\""
     },
     {
       "file": "references/github/review.md",
-      "line": 92,
+      "line": 111,
       "section": "Replies and resolution",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method POST graphql --input \"$RUN/unresolve.json\" > \"$RUN/unresolve-result.json\""
     },
     {
       "file": "references/github/review.md",
-      "line": 93,
+      "line": 112,
       "section": "Replies and resolution",
       "backend": "jq",
       "example": "jq -e '(.errors // [] | length) == 0 and .data.unresolveReviewThread.thread.isResolved == false' \"$RUN/unresolve-result.json\""
     },
     {
       "file": "references/github/review.md",
-      "line": 102,
+      "line": 121,
       "section": "Draft reviews",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/pulls/$I/reviews\" --field per_page=100 --field page=1"
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/pulls/$I/reviews\" --field per_page=100 --field page=1 --jq 'map({id, state, user: .user.login})'"
     },
     {
       "file": "references/github/review.md",
-      "line": 103,
+      "line": 122,
       "section": "Draft reviews",
       "backend": "jq",
-      "example": "jq -n --arg sha \"$HEAD_OID\" --rawfile body \"$RUN/body.md\" --slurpfile position \"$RUN/position-result.json\" '{commit_id:$sha,comments:[($position[0].result|{path,line,side}) + {body:$body}]}' > \"$RUN/pending-review.json\""
+      "example": "jq -n --arg sha \"$HEAD_OID\" --arg path \"$FILE_PATH\" --rawfile body \"$RUN/body.md\" '{commit_id:$sha,comments:[{path:$path,line:42,side:\"RIGHT\",body:$body}]}' > \"$RUN/pending-review.json\""
     },
     {
       "file": "references/github/review.md",
-      "line": 104,
+      "line": 123,
       "section": "Draft reviews",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method POST \"repos/$R/pulls/$I/reviews\" --input \"$RUN/pending-review.json\" > \"$RUN/pending-result.json\""
     },
     {
       "file": "references/github/review.md",
-      "line": 105,
+      "line": 124,
       "section": "Draft reviews",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/pulls/$I/reviews/$REVIEW_ID/comments\" --field per_page=100 --field page=1"
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/pulls/$I/reviews/$REVIEW_ID/comments\" --field per_page=100 --field page=1 --jq 'map({id, path, body})'"
     },
     {
       "file": "references/github/review.md",
-      "line": 106,
+      "line": 125,
       "section": "Draft reviews",
       "backend": "jq",
       "example": "jq -n --rawfile body \"$RUN/body.md\" '{body:$body,event:\"COMMENT\"}' > \"$RUN/submit-review.json\""
     },
     {
       "file": "references/github/review.md",
-      "line": 107,
+      "line": 126,
       "section": "Draft reviews",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method POST \"repos/$R/pulls/$I/reviews/$REVIEW_ID/events\" --input \"$RUN/submit-review.json\""
+      "example": "gh api --hostname \"$H\" --method POST \"repos/$R/pulls/$I/reviews/$REVIEW_ID/events\" --input \"$RUN/submit-review.json\" --jq '{id, state}'"
     },
     {
       "file": "references/github/review.md",
-      "line": 108,
+      "line": 131,
       "section": "Draft reviews",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method DELETE \"repos/$R/pulls/$I/reviews/$REVIEW_ID\""
+      "example": "gh api --hostname \"$H\" --method DELETE \"repos/$R/pulls/$I/reviews/$REVIEW_ID\" --jq '{id, state}'"
     },
     {
       "file": "references/github/review.md",
-      "line": 118,
+      "line": 139,
       "section": "Commit comments",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/commits/$HEAD_OID/comments\" --field per_page=100 --field page=1"
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/commits/$HEAD_OID/comments\" --field per_page=100 --field page=1 --jq 'map({id, path, body})'"
     },
     {
       "file": "references/github/review.md",
-      "line": 119,
+      "line": 140,
       "section": "Commit comments",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method POST \"repos/$R/commits/$HEAD_OID/comments\" --input \"$RUN/body.json\""
-    },
-    {
-      "file": "references/github/search.md",
-      "line": 31,
-      "section": "Text and code search",
-      "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET search/issues --raw-field q=\"repo:$R is:issue is:open $QUERY\" --field per_page=20 --field page=1 > \"$RUN/search-page.json\""
+      "example": "gh api --hostname \"$H\" --method POST \"repos/$R/commits/$HEAD_OID/comments\" --input \"$RUN/body.json\" --jq '{id}'"
     },
     {
       "file": "references/github/search.md",
       "line": 32,
       "section": "Text and code search",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET search/issues --raw-field q=\"repo:$R is:pr $QUERY\" --field per_page=20 --field page=1"
+      "example": "gh api --hostname \"$H\" --method GET search/issues --raw-field q=\"repo:$R is:issue is:open $QUERY\" --field per_page=20 --field page=1 > \"$RUN/search-page.json\""
     },
     {
       "file": "references/github/search.md",
       "line": 33,
       "section": "Text and code search",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET search/code --raw-field q=\"handleAuth repo:$R\" --field per_page=20 --field page=1"
+      "example": "gh api --hostname \"$H\" --method GET search/issues --raw-field q=\"repo:$R is:pr $QUERY\" --field per_page=20 --field page=1"
     },
     {
       "file": "references/github/search.md",
       "line": 34,
       "section": "Text and code search",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET search/commits --raw-field q=\"repo:$R $QUERY\" --field per_page=20 --field page=1"
+      "example": "gh api --hostname \"$H\" --method GET search/code --raw-field q=\"handleAuth repo:$R\" --field per_page=20 --field page=1"
     },
     {
       "file": "references/github/search.md",
       "line": 35,
       "section": "Text and code search",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET search/repositories --raw-field q=\"org:example $QUERY\" --field per_page=20 --field page=1"
+      "example": "gh api --hostname \"$H\" --method GET search/commits --raw-field q=\"repo:$R $QUERY\" --field per_page=20 --field page=1"
     },
     {
       "file": "references/github/search.md",
       "line": 36,
       "section": "Text and code search",
-      "backend": "git",
-      "example": "git -C \"$REPO\" grep -n -e handleAuth \"$BASE_OID\" --"
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method GET search/repositories --raw-field q=\"org:example $QUERY\" --field per_page=20 --field page=1"
     },
     {
       "file": "references/github/search.md",
-      "line": 56,
+      "line": 37,
+      "section": "Text and code search",
+      "backend": "git",
+      "example": "git -C \"$REPO\" grep -n -e handleAuth \"$HEAD_OID\" --"
+    },
+    {
+      "file": "references/github/search.md",
+      "line": 57,
       "section": "Structured queries",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method GET \"repos/$R/issues\" --raw-field state=open --raw-field labels=bug --field per_page=100 --field page=1"
     },
     {
       "file": "references/github/search.md",
-      "line": 57,
+      "line": 58,
       "section": "Structured queries",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method GET \"repos/$R/pulls\" --raw-field state=open --raw-field base=main --field per_page=100 --field page=1"
     },
     {
       "file": "references/github/search.md",
-      "line": 63,
+      "line": 64,
       "section": "Read results and act",
       "backend": "jq",
       "example": "jq -e '.incomplete_results == false and (.items | type == \"array\")' \"$RUN/search-page.json\""
     },
     {
       "file": "references/github/search.md",
-      "line": 64,
+      "line": 65,
       "section": "Read results and act",
       "backend": "jq",
-      "example": "jq '{total_count,items:[.items[] | {number,title,state,html_url}]}' \"$RUN/search-page.json\""
-    },
-    {
-      "file": "references/github/work-items.md",
-      "line": 24,
-      "section": "Issues",
-      "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/issues\" --raw-field state=open --field per_page=100 --field page=1"
+      "example": "jq '{total_count,items:[.items[] | {number,title,state,merged_at:.pull_request.merged_at,html_url}]}' \"$RUN/search-page.json\""
     },
     {
       "file": "references/github/work-items.md",
       "line": 25,
       "section": "Issues",
       "backend": "gh",
-      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/issues/$ISSUE\" > \"$RUN/issue-before.json\""
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/issues\" --raw-field state=open --field per_page=100 --field page=1"
     },
     {
       "file": "references/github/work-items.md",
       "line": 26,
+      "section": "Issues",
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/issues/$ISSUE\" > \"$RUN/issue-before.json\""
+    },
+    {
+      "file": "references/github/work-items.md",
+      "line": 27,
       "section": "Issues",
       "backend": "jq",
       "example": "jq -n --arg title 'Reject expired password reset tokens' --rawfile body \"$RUN/body.md\" '{title:$title,body:$body}' > \"$RUN/create-issue.json\""
     },
     {
       "file": "references/github/work-items.md",
-      "line": 27,
+      "line": 28,
       "section": "Issues",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method POST \"repos/$R/issues\" --input \"$RUN/create-issue.json\" > \"$RUN/created-issue.json\""
     },
     {
       "file": "references/github/work-items.md",
-      "line": 28,
+      "line": 29,
       "section": "Issues",
       "backend": "jq",
       "example": "jq -n --rawfile body \"$RUN/body.md\" '{body:$body}' > \"$RUN/update-issue.json\""
     },
     {
       "file": "references/github/work-items.md",
-      "line": 29,
+      "line": 30,
       "section": "Issues",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method PATCH \"repos/$R/issues/$ISSUE\" --input \"$RUN/update-issue.json\""
     },
     {
       "file": "references/github/work-items.md",
-      "line": 30,
+      "line": 31,
       "section": "Issues",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method PATCH \"repos/$R/issues/$ISSUE\" --raw-field state=closed --raw-field state_reason=completed"
     },
     {
       "file": "references/github/work-items.md",
-      "line": 31,
+      "line": 32,
       "section": "Issues",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method PATCH \"repos/$R/issues/$ISSUE\" --raw-field state=open"
     },
     {
       "file": "references/github/work-items.md",
-      "line": 33,
-      "section": "Issues",
-      "backend": "gh",
-      "example": "gh issue delete \"$ISSUE\" --repo \"$H/$R\" --yes"
-    },
-    {
-      "file": "references/github/work-items.md",
-      "line": 41,
+      "line": 40,
       "section": "Issues",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method GET \"repos/$R/issues/$ISSUE/comments\" --field per_page=100 --field page=1"
     },
     {
       "file": "references/github/work-items.md",
-      "line": 42,
+      "line": 41,
       "section": "Issues",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method POST \"repos/$R/issues/$ISSUE/comments\" --input \"$RUN/body.json\""
     },
     {
       "file": "references/github/work-items.md",
-      "line": 43,
+      "line": 42,
       "section": "Issues",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method PATCH \"repos/$R/issues/comments/$N\" --input \"$RUN/body.json\""
     },
     {
       "file": "references/github/work-items.md",
-      "line": 44,
+      "line": 43,
+      "section": "Issues",
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method GET \"repos/$R/issues/comments/$N\""
+    },
+    {
+      "file": "references/github/work-items.md",
+      "line": 49,
+      "section": "Issues",
+      "backend": "gh",
+      "example": "gh issue delete \"$ISSUE\" --repo \"$H/$R\" --yes"
+    },
+    {
+      "file": "references/github/work-items.md",
+      "line": 50,
       "section": "Issues",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method DELETE \"repos/$R/issues/comments/$N\""
     },
     {
       "file": "references/github/work-items.md",
-      "line": 54,
+      "line": 60,
       "section": "Typed items and hierarchy",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method GET \"repos/$R/issues/$ISSUE/sub_issues\" --field per_page=100 --field page=1"
     },
     {
       "file": "references/github/work-items.md",
-      "line": 55,
+      "line": 61,
       "section": "Typed items and hierarchy",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method GET \"repos/$R/issues/$ISSUE/parent\""
     },
     {
       "file": "references/github/work-items.md",
-      "line": 56,
+      "line": 62,
       "section": "Typed items and hierarchy",
       "backend": "gh",
       "example": "CHILD_ID=$(gh api --hostname \"$H\" --method GET \"repos/$R/issues/$CHILD\" --jq .id)"
     },
     {
       "file": "references/github/work-items.md",
-      "line": 57,
+      "line": 63,
       "section": "Typed items and hierarchy",
       "backend": "jq",
       "example": "jq -n --argjson child \"$CHILD_ID\" '{sub_issue_id:$child}' > \"$RUN/sub-issue.json\""
     },
     {
       "file": "references/github/work-items.md",
-      "line": 58,
+      "line": 64,
       "section": "Typed items and hierarchy",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method POST \"repos/$R/issues/$ISSUE/sub_issues\" --input \"$RUN/sub-issue.json\""
     },
     {
       "file": "references/github/work-items.md",
-      "line": 59,
+      "line": 65,
       "section": "Typed items and hierarchy",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method DELETE \"repos/$R/issues/$ISSUE/sub_issue\" --input \"$RUN/sub-issue.json\""
     },
     {
       "file": "references/github/work-items.md",
-      "line": 60,
+      "line": 66,
       "section": "Typed items and hierarchy",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method GET \"repos/$R/issues/$ISSUE/dependencies/blocked_by\" --field per_page=100 --field page=1"
     },
     {
       "file": "references/github/work-items.md",
-      "line": 61,
+      "line": 67,
       "section": "Typed items and hierarchy",
       "backend": "jq",
       "example": "jq -n --argjson blocker \"$BLOCKER_ID\" '{issue_id:$blocker}' > \"$RUN/dependency.json\""
     },
     {
       "file": "references/github/work-items.md",
-      "line": 62,
+      "line": 68,
       "section": "Typed items and hierarchy",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method POST \"repos/$R/issues/$ISSUE/dependencies/blocked_by\" --input \"$RUN/dependency.json\""
     },
     {
       "file": "references/github/work-items.md",
-      "line": 63,
+      "line": 69,
       "section": "Typed items and hierarchy",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method DELETE \"repos/$R/issues/$ISSUE/dependencies/blocked_by/$BLOCKER_ID\""
     },
     {
       "file": "references/github/work-items.md",
-      "line": 65,
+      "line": 71,
       "section": "Typed items and hierarchy",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method GET \"orgs/$ORG/issue-types\""
     },
     {
       "file": "references/github/work-items.md",
-      "line": 66,
+      "line": 72,
       "section": "Typed items and hierarchy",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method PATCH \"repos/$R/issues/$ISSUE\" --raw-field type=Bug"
     },
     {
       "file": "references/github/work-items.md",
-      "line": 77,
+      "line": 83,
       "section": "Planning fields and state",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method POST \"repos/$R/issues/$ISSUE/labels\" --input \"$RUN/labels.json\""
     },
     {
       "file": "references/github/work-items.md",
-      "line": 78,
+      "line": 84,
       "section": "Planning fields and state",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method DELETE \"repos/$R/issues/$ISSUE/labels/triage\""
     },
     {
       "file": "references/github/work-items.md",
-      "line": 80,
+      "line": 86,
       "section": "Planning fields and state",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method POST \"repos/$R/issues/$ISSUE/assignees\" --input \"$RUN/assignees.json\""
     },
     {
       "file": "references/github/work-items.md",
-      "line": 81,
+      "line": 87,
       "section": "Planning fields and state",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method DELETE \"repos/$R/issues/$ISSUE/assignees\" --input \"$RUN/assignees.json\""
     },
     {
       "file": "references/github/work-items.md",
-      "line": 82,
+      "line": 88,
       "section": "Planning fields and state",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method GET \"repos/$R/milestones\" --field per_page=100 --field page=1"
     },
     {
       "file": "references/github/work-items.md",
-      "line": 83,
+      "line": 89,
       "section": "Planning fields and state",
       "backend": "gh",
       "example": "gh api --hostname \"$H\" --method PATCH \"repos/$R/issues/$ISSUE\" --field milestone=3"
     },
     {
       "file": "references/github/work-items.md",
-      "line": 84,
+      "line": 90,
       "section": "Planning fields and state",
       "backend": "gh",
       "example": "GH_HOST=\"$H\" gh project list --owner \"$ORG\" --format json"
     },
     {
       "file": "references/github/work-items.md",
-      "line": 85,
+      "line": 91,
       "section": "Planning fields and state",
       "backend": "gh",
       "example": "GH_HOST=\"$H\" gh project field-list \"$PROJECT_NUMBER\" --owner \"$ORG\" --format json"
     },
     {
       "file": "references/github/work-items.md",
-      "line": 86,
+      "line": 92,
       "section": "Planning fields and state",
       "backend": "gh",
       "example": "GH_HOST=\"$H\" gh project item-list \"$PROJECT_NUMBER\" --owner \"$ORG\" --format json"
     },
     {
       "file": "references/github/work-items.md",
-      "line": 87,
+      "line": 93,
       "section": "Planning fields and state",
       "backend": "gh",
       "example": "GH_HOST=\"$H\" gh project item-add \"$PROJECT_NUMBER\" --owner \"$ORG\" --url \"$ISSUE_URL\""
     },
     {
       "file": "references/github/work-items.md",
-      "line": 88,
+      "line": 94,
       "section": "Planning fields and state",
       "backend": "gh",
       "example": "GH_HOST=\"$H\" gh project item-edit --project-id \"$PROJECT_ID\" --id \"$ITEM_ID\" --field-id \"$FIELD_ID\" --single-select-option-id \"$OPTION_ID\""
     },
     {
       "file": "references/github/work-items.md",
-      "line": 96,
+      "line": 102,
       "section": "Response checks and recovery",
       "backend": "jq",
       "example": "jq -e '(.number | type == \"number\") and (has(\"pull_request\") | not)' \"$RUN/issue-before.json\""
     },
     {
       "file": "references/github/work-items.md",
-      "line": 97,
+      "line": 103,
       "section": "Response checks and recovery",
       "backend": "jq",
       "example": "jq -e '(.id | type == \"number\") and (.html_url | type == \"string\")' \"$RUN/created-issue.json\""
     },
     {
       "file": "references/gitlab/change-requests.md",
-      "line": 52,
-      "section": "Read and create commands",
+      "line": 24,
+      "section": "Inspect",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests\" --raw-field state=opened --raw-field source_branch=\"$SOURCE_BRANCH\" --raw-field target_branch=\"$TARGET_BRANCH\" --field per_page=100 --field page=1"
+      "example": "glab mr list --repo \"https://$H/$PROJECT\""
     },
     {
       "file": "references/gitlab/change-requests.md",
-      "line": 53,
-      "section": "Read and create commands",
+      "line": 25,
+      "section": "Inspect",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I\" > \"$RUN/mr-before.json\""
+      "example": "glab mr view \"$I\" --repo \"https://$H/$PROJECT\""
     },
     {
       "file": "references/gitlab/change-requests.md",
-      "line": 54,
-      "section": "Read and create commands",
+      "line": 26,
+      "section": "Inspect",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/versions\" --field per_page=100 --field page=1"
+      "example": "glab mr checkout \"$I\" --repo \"https://$H/$PROJECT\""
     },
     {
       "file": "references/gitlab/change-requests.md",
-      "line": 55,
+      "line": 57,
       "section": "Read and create commands",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/versions/$VERSION_ID\""
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests\" --raw-field state=opened --raw-field source_branch=\"$SOURCE_BRANCH\" | jq 'map({iid, title, draft, target_branch})'"
     },
     {
       "file": "references/gitlab/change-requests.md",
-      "line": 56,
+      "line": 58,
       "section": "Read and create commands",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/diffs\" --field per_page=100 --field page=1"
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I\" | jq '{iid, state, draft, sha, detailed_merge_status, source_branch, target_branch, squash_on_merge, force_remove_source_branch, pipeline: .head_pipeline.status}' > \"$RUN/mr-before.json\""
     },
     {
       "file": "references/gitlab/change-requests.md",
       "line": 59,
       "section": "Read and create commands",
-      "backend": "jq",
-      "example": "jq -n --arg source \"$SOURCE_BRANCH\" --arg target \"$TARGET_BRANCH\" --argjson target_id \"$P\" --arg title 'Draft: Reject expired tokens' --rawfile description \"$RUN/mr-description.md\" '{source_branch:$source,target_branch:$target,target_project_id:$target_id,title:$title,description:$description}' > \"$RUN/create-mr.json\""
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/versions\" --field per_page=100 --field page=1 | jq 'map({id, head_commit_sha})'"
     },
     {
       "file": "references/gitlab/change-requests.md",
       "line": 60,
       "section": "Read and create commands",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method POST \"projects/$SOURCE_P/merge_requests\" --input \"$RUN/create-mr.json\" > \"$RUN/created-mr.json\""
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/versions/$VERSION_ID\" | jq '.diffs | map({old_path, new_path})'"
     },
     {
       "file": "references/gitlab/change-requests.md",
-      "line": 67,
+      "line": 61,
       "section": "Read and create commands",
       "backend": "glab",
-      "example": "glab mr create --repo \"https://$H/$PROJECT\" --head \"https://$H/$SOURCE_PROJECT\" --source-branch \"$SOURCE_BRANCH\" --target-branch \"$TARGET_BRANCH\" --title 'Reject expired tokens' --description-file \"$RUN/mr-description.md\" --draft --push=false --yes"
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/diffs\" --field per_page=100 --field page=1 | jq 'map({old_path, new_path, too_large})'"
     },
     {
       "file": "references/gitlab/change-requests.md",
-      "line": 78,
+      "line": 64,
+      "section": "Read and create commands",
+      "backend": "jq",
+      "example": "jq -n --arg source \"$SOURCE_BRANCH\" --arg target \"$TARGET_BRANCH\" --argjson target_id \"$P\" --arg title 'fix(auth): reject expired tokens [SECT-123]' --rawfile description \"$RUN/mr-description.md\" '{source_branch:$source,target_branch:$target,target_project_id:$target_id,title:$title,description:$description}' > \"$RUN/create-mr.json\""
+    },
+    {
+      "file": "references/gitlab/change-requests.md",
+      "line": 65,
+      "section": "Read and create commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$SOURCE_P/merge_requests\" --input \"$RUN/create-mr.json\" | jq '{iid, web_url, draft}'"
+    },
+    {
+      "file": "references/gitlab/change-requests.md",
+      "line": 66,
+      "section": "Read and create commands",
+      "backend": "glab",
+      "example": "glab mr create --repo \"https://$H/$PROJECT\" --head \"https://$H/$SOURCE_PROJECT\" --source-branch \"$SOURCE_BRANCH\" --target-branch \"$TARGET_BRANCH\" --title 'fix(auth): reject expired tokens [SECT-123]' --description-file \"$RUN/mr-description.md\" --push=false --yes"
+    },
+    {
+      "file": "references/gitlab/change-requests.md",
+      "line": 72,
       "section": "Modify and state commands",
       "backend": "jq",
       "example": "jq -n --rawfile description \"$RUN/mr-description.md\" '{description:$description}' > \"$RUN/update-mr.json\""
     },
     {
       "file": "references/gitlab/change-requests.md",
+      "line": 73,
+      "section": "Modify and state commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I\" --input \"$RUN/update-mr.json\" | jq '{iid}'"
+    },
+    {
+      "file": "references/gitlab/change-requests.md",
+      "line": 74,
+      "section": "Modify and state commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I\" --raw-field state_event=close | jq '{iid, state}'"
+    },
+    {
+      "file": "references/gitlab/change-requests.md",
+      "line": 75,
+      "section": "Modify and state commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I\" --raw-field state_event=reopen | jq '{iid, state}'"
+    },
+    {
+      "file": "references/gitlab/change-requests.md",
+      "line": 76,
+      "section": "Modify and state commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I\" --raw-field target_branch=\"$TARGET_BRANCH\" | jq '{iid, target_branch}'"
+    },
+    {
+      "file": "references/gitlab/change-requests.md",
+      "line": 78,
+      "section": "Modify and state commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I\" --raw-field title='Draft: fix(auth): reject expired tokens [SECT-123]' | jq '{iid, draft}'"
+    },
+    {
+      "file": "references/gitlab/change-requests.md",
       "line": 79,
       "section": "Modify and state commands",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I\" --input \"$RUN/update-mr.json\""
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I\" --raw-field title='fix(auth): reject expired tokens [SECT-123]' | jq '{iid, draft}'"
     },
     {
       "file": "references/gitlab/change-requests.md",
-      "line": 80,
+      "line": 82,
       "section": "Modify and state commands",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I\" --raw-field state_event=close"
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I\" --input \"$RUN/mr-metadata.json\" | jq '{iid, labels}'"
     },
     {
       "file": "references/gitlab/change-requests.md",
-      "line": 81,
-      "section": "Modify and state commands",
-      "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I\" --raw-field state_event=reopen"
-    },
-    {
-      "file": "references/gitlab/change-requests.md",
-      "line": 83,
-      "section": "Modify and state commands",
-      "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I\" --raw-field target_branch=\"$TARGET_BRANCH\""
-    },
-    {
-      "file": "references/gitlab/change-requests.md",
-      "line": 85,
-      "section": "Modify and state commands",
-      "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I\" --raw-field title='Draft: Reject expired tokens'"
-    },
-    {
-      "file": "references/gitlab/change-requests.md",
-      "line": 86,
-      "section": "Modify and state commands",
-      "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I\" --raw-field title='Reject expired tokens'"
-    },
-    {
-      "file": "references/gitlab/change-requests.md",
-      "line": 89,
-      "section": "Modify and state commands",
-      "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I\" --input \"$RUN/mr-metadata.json\""
-    },
-    {
-      "file": "references/gitlab/change-requests.md",
-      "line": 90,
-      "section": "Modify and state commands",
-      "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I\""
-    },
-    {
-      "file": "references/gitlab/change-requests.md",
-      "line": 92,
+      "line": 88,
       "section": "Modify and state commands",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method DELETE \"projects/$P/merge_requests/$I\""
     },
     {
       "file": "references/gitlab/change-requests.md",
-      "line": 98,
+      "line": 94,
       "section": "Review and merge commands",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/approval_rules\""
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/approval_rules\" | jq 'map({name, approvals_required})'"
     },
     {
       "file": "references/gitlab/change-requests.md",
-      "line": 99,
+      "line": 95,
       "section": "Review and merge commands",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/approval_state\""
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/approval_state\" | jq '.rules | map({name, approved})'"
+    },
+    {
+      "file": "references/gitlab/change-requests.md",
+      "line": 96,
+      "section": "Review and merge commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/approvals\" | jq '{approved, approvals_left}'"
     },
     {
       "file": "references/gitlab/change-requests.md",
       "line": 100,
-      "section": "Review and merge commands",
-      "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/approvals\""
-    },
-    {
-      "file": "references/gitlab/change-requests.md",
-      "line": 101,
       "section": "Review and merge commands",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/approve\" --raw-field sha=\"$HEAD_OID\""
     },
     {
       "file": "references/gitlab/change-requests.md",
-      "line": 102,
+      "line": 101,
       "section": "Review and merge commands",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/unapprove\""
     },
     {
       "file": "references/gitlab/change-requests.md",
-      "line": 103,
+      "line": 106,
       "section": "Review and merge commands",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I/rebase\""
     },
     {
       "file": "references/gitlab/change-requests.md",
-      "line": 104,
+      "line": 107,
       "section": "Review and merge commands",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I\" --field include_rebase_in_progress=true"
-    },
-    {
-      "file": "references/gitlab/change-requests.md",
-      "line": 111,
-      "section": "Review and merge commands",
-      "backend": "jq",
-      "example": "jq -n --arg sha \"$HEAD_OID\" --argjson squash \"$SQUASH\" '{sha:$sha,auto_merge:false,squash:$squash,should_remove_source_branch:false}' > \"$RUN/merge.json\""
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I\" --field include_rebase_in_progress=true | jq '{rebase_in_progress, merge_error, sha}'"
     },
     {
       "file": "references/gitlab/change-requests.md",
       "line": 112,
       "section": "Review and merge commands",
-      "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I/merge\" --input \"$RUN/merge.json\""
+      "backend": "jq",
+      "example": "jq -n --arg sha \"$HEAD_OID\" --argjson squash \"$SQUASH\" --rawfile message \"$RUN/body.md\" '{sha:$sha,auto_merge:false,squash:$squash,squash_commit_message:$message,should_remove_source_branch:false}' > \"$RUN/merge.json\""
     },
     {
       "file": "references/gitlab/change-requests.md",
-      "line": 114,
+      "line": 113,
+      "section": "Review and merge commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I/merge\" --input \"$RUN/merge.json\" | jq '{state, merge_commit_sha, squash_commit_sha}'"
+    },
+    {
+      "file": "references/gitlab/change-requests.md",
+      "line": 119,
       "section": "Review and merge commands",
       "backend": "jq",
       "example": "jq '.auto_merge=true' \"$RUN/merge.json\" > \"$RUN/auto-merge.json\""
     },
     {
       "file": "references/gitlab/change-requests.md",
-      "line": 115,
+      "line": 120,
       "section": "Review and merge commands",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I/merge\" --input \"$RUN/auto-merge.json\""
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I/merge\" --input \"$RUN/auto-merge.json\" | jq '{state}'"
     },
     {
       "file": "references/gitlab/change-requests.md",
-      "line": 117,
+      "line": 121,
       "section": "Review and merge commands",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/cancel_merge_when_pipeline_succeeds\""
     },
     {
       "file": "references/gitlab/change-requests.md",
-      "line": 118,
-      "section": "Review and merge commands",
-      "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I\""
-    },
-    {
-      "file": "references/gitlab/change-requests.md",
-      "line": 126,
+      "line": 129,
       "section": "Merge queue commands",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_trains\" --field per_page=100 --field page=1"
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_trains\" --field per_page=100 --field page=1 | jq 'map({id, status, iid: .merge_request.iid})'"
     },
     {
       "file": "references/gitlab/change-requests.md",
-      "line": 127,
+      "line": 130,
       "section": "Merge queue commands",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_trains/merge_requests/$I\" --raw-field sha=\"$HEAD_OID\" --field auto_merge=false --field squash=\"$SQUASH\""
     },
     {
       "file": "references/gitlab/change-requests.md",
-      "line": 128,
+      "line": 131,
       "section": "Merge queue commands",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_trains/merge_requests/$I\""
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_trains/merge_requests/$I\" | jq '{status}'"
     },
     {
       "file": "references/gitlab/change-requests.md",
-      "line": 129,
+      "line": 136,
       "section": "Merge queue commands",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/cancel_merge_when_pipeline_succeeds\""
     },
     {
       "file": "references/gitlab/ci.md",
-      "line": 56,
+      "line": 21,
+      "section": "Logs and artifacts",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/jobs/$J/trace\" > \"$RUN/job-trace.txt\""
+    },
+    {
+      "file": "references/gitlab/ci.md",
+      "line": 28,
+      "section": "Logs and artifacts",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/jobs/$J/artifacts\" > \"$RUN/artifacts.zip\""
+    },
+    {
+      "file": "references/gitlab/ci.md",
+      "line": 29,
+      "section": "Logs and artifacts",
+      "backend": "python3",
+      "example": "python3 -m zipfile --list \"$RUN/artifacts.zip\""
+    },
+    {
+      "file": "references/gitlab/ci.md",
+      "line": 37,
       "section": "Select and inspect",
       "backend": "glab",
       "example": "glab ci status --repo \"https://$H/$PROJECT\" --branch \"$BRANCH\" --output json > \"$RUN/branch-ci.json\""
     },
     {
       "file": "references/gitlab/ci.md",
-      "line": 57,
+      "line": 38,
       "section": "Select and inspect",
       "backend": "jq",
       "example": "jq -er '.pipeline.status | select(type == \"string\" and length > 0)' \"$RUN/branch-ci.json\""
     },
     {
       "file": "references/gitlab/ci.md",
-      "line": 58,
+      "line": 39,
       "section": "Select and inspect",
       "backend": "glab",
       "example": "glab ci get --repo \"https://$H/$PROJECT\" --merge-request \"$I\" --output json > \"$RUN/mr-ci.json\""
     },
     {
       "file": "references/gitlab/ci.md",
-      "line": 59,
+      "line": 40,
       "section": "Select and inspect",
       "backend": "glab",
       "example": "glab ci get --repo \"https://$H/$PROJECT\" --pipeline-id \"$Q\" --output json > \"$RUN/pipeline.json\""
     },
     {
       "file": "references/gitlab/ci.md",
-      "line": 60,
+      "line": 41,
       "section": "Select and inspect",
       "backend": "jq",
       "example": "jq -er '.status | select(type == \"string\" and length > 0)' \"$RUN/pipeline.json\""
     },
     {
       "file": "references/gitlab/ci.md",
-      "line": 62,
+      "line": 42,
       "section": "Select and inspect",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/pipelines\" --raw-field status=failed --raw-field ref=\"$BRANCH\" --field per_page=100 --field page=1"
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/pipelines\" --field per_page=100 --field page=1 | jq 'map({id, status, sha, source})'"
     },
     {
       "file": "references/gitlab/ci.md",
-      "line": 63,
+      "line": 43,
       "section": "Select and inspect",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/pipelines\" --field per_page=100 --field page=1"
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/pipelines\" --raw-field status=failed --raw-field ref=\"$BRANCH\" --field per_page=100 --field page=1 | jq 'map({id, sha, status})'"
     },
     {
       "file": "references/gitlab/ci.md",
-      "line": 64,
+      "line": 44,
       "section": "Select and inspect",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/pipelines/$Q\""
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/pipelines/$Q\" | jq '{id, status, sha, ref, source}'"
     },
     {
       "file": "references/gitlab/ci.md",
-      "line": 65,
+      "line": 45,
       "section": "Select and inspect",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/pipelines/$Q/jobs\" --field include_retried=true --field per_page=100 --field page=1"
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/pipelines/$Q/jobs\" --field include_retried=true --field per_page=100 --field page=1 | jq 'map({id, name, stage, status, allow_failure})'"
     },
     {
       "file": "references/gitlab/ci.md",
-      "line": 66,
+      "line": 46,
       "section": "Select and inspect",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/pipelines/$Q/bridges\" --field per_page=100 --field page=1"
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/pipelines/$Q/bridges\" --field per_page=100 --field page=1 | jq 'map({name, status, downstream: .downstream_pipeline.id})'"
     },
     {
       "file": "references/gitlab/ci.md",
-      "line": 67,
+      "line": 47,
       "section": "Select and inspect",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/jobs/$J\""
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/jobs/$J\" | jq '{id, name, status, failure_reason}'"
     },
     {
       "file": "references/gitlab/ci.md",
-      "line": 82,
+      "line": 56,
       "section": "Author and check configuration",
       "backend": "jq",
       "example": "jq -n --rawfile content \"$REPO/.gitlab-ci.yml\" --arg ref \"$BRANCH\" '{content:$content,ref:$ref,dry_run:true,include_jobs:true}' > \"$RUN/lint.json\""
     },
     {
       "file": "references/gitlab/ci.md",
-      "line": 83,
+      "line": 57,
       "section": "Author and check configuration",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method POST \"projects/$P/ci/lint\" --input \"$RUN/lint.json\" > \"$RUN/lint-result.json\""
     },
     {
       "file": "references/gitlab/ci.md",
-      "line": 84,
+      "line": 58,
       "section": "Author and check configuration",
       "backend": "jq",
       "example": "jq -e '.valid == true and (.errors | length) == 0' \"$RUN/lint-result.json\""
     },
     {
       "file": "references/gitlab/ci.md",
-      "line": 96,
+      "line": 64,
       "section": "Run, retry, cancel and approve",
       "backend": "jq",
       "example": "jq -n --arg ref \"$BRANCH\" '{ref:$ref}' > \"$RUN/run-pipeline.json\""
     },
     {
       "file": "references/gitlab/ci.md",
-      "line": 97,
+      "line": 65,
       "section": "Run, retry, cancel and approve",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/pipeline\" --input \"$RUN/run-pipeline.json\""
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/pipeline\" --input \"$RUN/run-pipeline.json\" | jq '{id, sha, status}'"
     },
     {
       "file": "references/gitlab/ci.md",
-      "line": 98,
+      "line": 66,
       "section": "Run, retry, cancel and approve",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/pipelines\""
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/pipelines/$Q/retry\" | jq '{id, status}'"
     },
     {
       "file": "references/gitlab/ci.md",
-      "line": 99,
+      "line": 67,
       "section": "Run, retry, cancel and approve",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/pipelines/$Q/retry\""
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/pipelines/$Q/cancel\" | jq '{id, status}'"
     },
     {
       "file": "references/gitlab/ci.md",
-      "line": 100,
+      "line": 68,
       "section": "Run, retry, cancel and approve",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/pipelines/$Q/cancel\""
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/jobs/$J/retry\" | jq '{id, status}'"
     },
     {
       "file": "references/gitlab/ci.md",
-      "line": 101,
+      "line": 69,
       "section": "Run, retry, cancel and approve",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/jobs/$J/retry\""
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/jobs/$J/cancel\" | jq '{id, status}'"
     },
     {
       "file": "references/gitlab/ci.md",
-      "line": 102,
+      "line": 76,
       "section": "Run, retry, cancel and approve",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/jobs/$J/cancel\""
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/jobs/$J/play\" | jq '{id, status}'"
     },
     {
       "file": "references/gitlab/ci.md",
-      "line": 103,
+      "line": 77,
       "section": "Run, retry, cancel and approve",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/jobs/$J/play\""
-    },
-    {
-      "file": "references/gitlab/ci.md",
-      "line": 115,
-      "section": "Fetch logs and artifacts",
-      "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/jobs/$J/trace\" > \"$RUN/job-trace.txt\""
-    },
-    {
-      "file": "references/gitlab/ci.md",
-      "line": 116,
-      "section": "Fetch logs and artifacts",
-      "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/jobs/$J/artifacts\" > \"$RUN/artifacts.zip\""
-    },
-    {
-      "file": "references/gitlab/ci.md",
-      "line": 118,
-      "section": "Fetch logs and artifacts",
-      "backend": "python3",
-      "example": "python3 -m zipfile --list \"$RUN/artifacts.zip\""
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/pipelines\" | jq '{id, status}'"
     },
     {
       "file": "references/gitlab/environment.md",
-      "line": 50,
-      "section": "Commands",
-      "backend": "bash",
-      "example": "bash \"$SKILL/scripts/install.sh\" --check-local"
-    },
-    {
-      "file": "references/gitlab/environment.md",
-      "line": 51,
+      "line": 27,
       "section": "Commands",
       "backend": "bash",
       "example": "bash \"$SKILL/scripts/install.sh\" --check gitlab"
     },
     {
       "file": "references/gitlab/environment.md",
-      "line": 52,
-      "section": "Commands",
-      "backend": "bash",
-      "example": "bash \"$SKILL/scripts/install.sh\" --install-system gitlab"
-    },
-    {
-      "file": "references/gitlab/environment.md",
-      "line": 53,
-      "section": "Commands",
-      "backend": "git",
-      "example": "git --version"
-    },
-    {
-      "file": "references/gitlab/environment.md",
-      "line": 54,
+      "line": 28,
       "section": "Commands",
       "backend": "glab",
       "example": "glab --version"
     },
     {
       "file": "references/gitlab/environment.md",
-      "line": 55,
-      "section": "Commands",
-      "backend": "jq",
-      "example": "jq --version"
-    },
-    {
-      "file": "references/gitlab/environment.md",
-      "line": 56,
-      "section": "Commands",
-      "backend": "git",
-      "example": "git -C \"$REPO\" rev-parse --path-format=absolute --show-toplevel --git-common-dir"
-    },
-    {
-      "file": "references/gitlab/environment.md",
-      "line": 57,
-      "section": "Commands",
-      "backend": "git",
-      "example": "git -C \"$REPO\" worktree list --porcelain -z"
-    },
-    {
-      "file": "references/gitlab/environment.md",
-      "line": 58,
-      "section": "Commands",
-      "backend": "git",
-      "example": "git -C \"$REPO\" status --porcelain=v1 -z"
-    },
-    {
-      "file": "references/gitlab/environment.md",
-      "line": 59,
-      "section": "Commands",
-      "backend": "git",
-      "example": "git -C \"$REPO\" symbolic-ref --quiet HEAD"
-    },
-    {
-      "file": "references/gitlab/environment.md",
-      "line": 60,
-      "section": "Commands",
-      "backend": "git",
-      "example": "git -C \"$REPO\" rev-parse --verify HEAD"
-    },
-    {
-      "file": "references/gitlab/environment.md",
-      "line": 62,
-      "section": "Commands",
-      "backend": "git",
-      "example": "git -C \"$REPO\" remote get-url --all origin"
-    },
-    {
-      "file": "references/gitlab/environment.md",
-      "line": 63,
-      "section": "Commands",
-      "backend": "git",
-      "example": "git -C \"$REPO\" remote get-url --push --all origin"
-    },
-    {
-      "file": "references/gitlab/environment.md",
-      "line": 64,
+      "line": 29,
       "section": "Commands",
       "backend": "glab",
       "example": "glab auth status --hostname \"$H\""
     },
     {
       "file": "references/gitlab/environment.md",
-      "line": 66,
+      "line": 30,
       "section": "Commands",
       "backend": "glab",
-      "example": "glab auth login --hostname \"$H\""
+      "example": "glab api --hostname \"$H\" --method GET user | jq '{id, username}'"
     },
     {
       "file": "references/gitlab/environment.md",
-      "line": 67,
+      "line": 33,
       "section": "Commands",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET user"
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$(jq -rn --arg p \"$PROJECT\" '$p|@uri')\" | jq '{id, path_with_namespace, default_branch}'"
     },
     {
       "file": "references/gitlab/environment.md",
-      "line": 68,
+      "line": 35,
       "section": "Commands",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P\""
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P\" | jq '{id, path_with_namespace, default_branch, visibility, permissions, merge_method, squash_option, remove_source_branch_after_merge, only_allow_merge_if_pipeline_succeeds, only_allow_merge_if_all_discussions_are_resolved, merge_trains_enabled}'"
     },
     {
       "file": "references/gitlab/environment.md",
-      "line": 69,
+      "line": 36,
       "section": "Commands",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"groups/$G\""
+      "example": "glab api --hostname \"$H\" --method GET \"groups/$G\" | jq '{id, full_path, visibility}'"
     },
     {
       "file": "references/gitlab/environment.md",
-      "line": 70,
+      "line": 37,
       "section": "Commands",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method GET version"
     },
     {
-      "file": "references/gitlab/review.md",
-      "line": 36,
-      "section": "Collect context",
-      "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I\" > \"$RUN/review-mr.json\""
+      "file": "references/gitlab/environment.md",
+      "line": 44,
+      "section": "Commands",
+      "backend": "bash",
+      "example": "bash \"$SKILL/scripts/install.sh\" --install-system gitlab"
     },
     {
       "file": "references/gitlab/review.md",
-      "line": 37,
+      "line": 30,
+      "section": "Collect context",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I\" | jq '{title, description, state, draft, sha, diff_refs}' > \"$RUN/review-mr.json\""
+    },
+    {
+      "file": "references/gitlab/review.md",
+      "line": 31,
       "section": "Collect context",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/versions\" --field per_page=100 --field page=1 > \"$RUN/versions.json\""
     },
     {
       "file": "references/gitlab/review.md",
-      "line": 39,
+      "line": 32,
+      "section": "Collect context",
+      "backend": "jq",
+      "example": "VERSION_ID=$(jq -er --arg head \"$HEAD_OID\" '[.[] | select(.head_commit_sha == $head)][0].id' \"$RUN/versions.json\")"
+    },
+    {
+      "file": "references/gitlab/review.md",
+      "line": 33,
       "section": "Collect context",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/versions/$VERSION_ID\" > \"$RUN/review-version.json\""
     },
     {
       "file": "references/gitlab/review.md",
-      "line": 40,
+      "line": 34,
       "section": "Collect context",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/diffs\" --field per_page=100 --field page=1 > \"$RUN/diffs-page-1.json\""
     },
     {
       "file": "references/gitlab/review.md",
-      "line": 41,
+      "line": 35,
       "section": "Collect context",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/discussions\" --field per_page=100 --field page=1 > \"$RUN/discussions-page-1.json\""
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/discussions\" --field per_page=100 --field page=1 | jq 'map({id, notes: [.notes[] | {id, body, resolvable, resolved, author: .author.username}]})'"
     },
     {
       "file": "references/gitlab/review.md",
-      "line": 57,
-      "section": "General comments",
-      "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/notes\" --field per_page=100 --field page=1"
+      "line": 45,
+      "section": "Collect context",
+      "backend": "git",
+      "example": "git -C \"$REPO\" fetch --no-tags origin \"+refs/merge-requests/$I/head:refs/remotes/review/$I\""
+    },
+    {
+      "file": "references/gitlab/review.md",
+      "line": 46,
+      "section": "Collect context",
+      "backend": "git",
+      "example": "git -C \"$REPO\" rev-parse refs/remotes/review/$I"
+    },
+    {
+      "file": "references/gitlab/review.md",
+      "line": 47,
+      "section": "Collect context",
+      "backend": "git",
+      "example": "git -C \"$ROOT\" worktree add --detach \"$ROOT/.worktrees/review-$I\" \"refs/remotes/review/$I\""
     },
     {
       "file": "references/gitlab/review.md",
       "line": 58,
       "section": "General comments",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/notes/$N\""
+      "example": "glab mr note create \"$I\" --repo \"https://$H/$PROJECT\" --resolvable=false < \"$RUN/body.md\""
     },
     {
       "file": "references/gitlab/review.md",
       "line": 59,
       "section": "General comments",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/notes\" --input \"$RUN/body.json\""
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/notes\" --input \"$RUN/body.json\" | jq '{id}'"
     },
     {
       "file": "references/gitlab/review.md",
       "line": 60,
       "section": "General comments",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I/notes/$N\" --input \"$RUN/body.json\""
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/notes\" --field per_page=100 --field page=1 > \"$RUN/notes-page-1.json\""
     },
     {
       "file": "references/gitlab/review.md",
       "line": 61,
       "section": "General comments",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method DELETE \"projects/$P/merge_requests/$I/notes/$N\""
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/notes/$N\" | jq '{id, body, author: .author.username}'"
     },
     {
       "file": "references/gitlab/review.md",
       "line": 62,
       "section": "General comments",
       "backend": "glab",
-      "example": "glab mr note create \"$I\" --repo \"https://$H/$PROJECT\" --resolvable=false < \"$RUN/body.md\""
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I/notes/$N\" --input \"$RUN/body.json\" | jq '{id}'"
     },
     {
       "file": "references/gitlab/review.md",
-      "line": 79,
-      "section": "Inline comments",
-      "backend": "jq",
-      "example": "jq -e '.status == \"success\" and .result.position_type == \"text\"' \"$RUN/position-result.json\""
+      "line": 66,
+      "section": "General comments",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method DELETE \"projects/$P/merge_requests/$I/notes/$N\""
     },
     {
       "file": "references/gitlab/review.md",
-      "line": 80,
-      "section": "Inline comments",
-      "backend": "jq",
-      "example": "jq -n --rawfile body \"$RUN/body.md\" --slurpfile position \"$RUN/position-result.json\" '{body:$body,position:$position[0].result}' > \"$RUN/inline.json\""
-    },
-    {
-      "file": "references/gitlab/review.md",
-      "line": 81,
+      "line": 74,
       "section": "Inline comments",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/discussions\" --input \"$RUN/inline.json\""
+      "example": "glab mr note create \"$I\" --repo \"https://$H/$PROJECT\" --file src/example.py --line 42 < \"$RUN/body.md\""
     },
     {
       "file": "references/gitlab/review.md",
-      "line": 87,
-      "section": "Inline comments",
-      "backend": "glab",
-      "example": "glab mr note create \"$I\" --repo \"https://$H/$PROJECT\" --file src/example.py --line 42:48 < \"$RUN/body.md\""
-    },
-    {
-      "file": "references/gitlab/review.md",
-      "line": 88,
+      "line": 75,
       "section": "Inline comments",
       "backend": "glab",
       "example": "glab mr note create \"$I\" --repo \"https://$H/$PROJECT\" --file src/example.py --old-line 42 < \"$RUN/body.md\""
     },
     {
       "file": "references/gitlab/review.md",
-      "line": 101,
-      "section": "Replies and resolution",
-      "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/discussions\" --field per_page=100 --field page=1"
+      "line": 81,
+      "section": "Inline comments",
+      "backend": "jq",
+      "example": "jq -e '.status == \"success\" and .result.position_type == \"text\"' \"$RUN/position-result.json\""
     },
     {
       "file": "references/gitlab/review.md",
-      "line": 102,
-      "section": "Replies and resolution",
-      "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/discussions/$D\""
+      "line": 82,
+      "section": "Inline comments",
+      "backend": "jq",
+      "example": "jq -n --rawfile body \"$RUN/body.md\" --slurpfile position \"$RUN/position-result.json\" '{body:$body,position:$position[0].result}' > \"$RUN/inline.json\""
     },
     {
       "file": "references/gitlab/review.md",
-      "line": 103,
-      "section": "Replies and resolution",
+      "line": 83,
+      "section": "Inline comments",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/discussions\" --input \"$RUN/body.json\""
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/discussions\" --input \"$RUN/inline.json\" | jq '{id, note: .notes[0].id}'"
     },
     {
       "file": "references/gitlab/review.md",
-      "line": 104,
+      "line": 93,
       "section": "Replies and resolution",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/discussions/$D/notes\" --input \"$RUN/body.json\""
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/discussions/$D\" | jq '{id, notes: [.notes[] | {id, body, resolved}]}'"
     },
     {
       "file": "references/gitlab/review.md",
-      "line": 105,
-      "section": "Replies and resolution",
-      "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I/discussions/$D/notes/$N\" --input \"$RUN/body.json\""
-    },
-    {
-      "file": "references/gitlab/review.md",
-      "line": 106,
-      "section": "Replies and resolution",
-      "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method DELETE \"projects/$P/merge_requests/$I/discussions/$D/notes/$N\""
-    },
-    {
-      "file": "references/gitlab/review.md",
-      "line": 107,
-      "section": "Replies and resolution",
-      "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I/discussions/$D\" --field resolved=true"
-    },
-    {
-      "file": "references/gitlab/review.md",
-      "line": 108,
-      "section": "Replies and resolution",
-      "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I/discussions/$D\" --field resolved=false"
-    },
-    {
-      "file": "references/gitlab/review.md",
-      "line": 109,
+      "line": 94,
       "section": "Replies and resolution",
       "backend": "glab",
       "example": "glab mr note create \"$I\" --repo \"https://$H/$PROJECT\" --reply \"$D\" < \"$RUN/body.md\""
     },
     {
       "file": "references/gitlab/review.md",
-      "line": 121,
+      "line": 95,
+      "section": "Replies and resolution",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/discussions/$D/notes\" --input \"$RUN/body.json\" | jq '{id}'"
+    },
+    {
+      "file": "references/gitlab/review.md",
+      "line": 96,
+      "section": "Replies and resolution",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/discussions\" --input \"$RUN/body.json\" | jq '{id}'"
+    },
+    {
+      "file": "references/gitlab/review.md",
+      "line": 97,
+      "section": "Replies and resolution",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I/discussions/$D\" --field resolved=true | jq '{id}'"
+    },
+    {
+      "file": "references/gitlab/review.md",
+      "line": 98,
+      "section": "Replies and resolution",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I/discussions/$D\" --field resolved=false | jq '{id}'"
+    },
+    {
+      "file": "references/gitlab/review.md",
+      "line": 99,
+      "section": "Replies and resolution",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I/discussions/$D/notes/$N\" --input \"$RUN/body.json\" | jq '{id}'"
+    },
+    {
+      "file": "references/gitlab/review.md",
+      "line": 103,
+      "section": "Replies and resolution",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method DELETE \"projects/$P/merge_requests/$I/discussions/$D/notes/$N\""
+    },
+    {
+      "file": "references/gitlab/review.md",
+      "line": 111,
       "section": "Draft reviews",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/draft_notes\" --field per_page=100 --field page=1"
     },
     {
       "file": "references/gitlab/review.md",
-      "line": 122,
-      "section": "Draft reviews",
-      "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/draft_notes/$N\""
-    },
-    {
-      "file": "references/gitlab/review.md",
-      "line": 123,
+      "line": 112,
       "section": "Draft reviews",
       "backend": "jq",
       "example": "jq -n --rawfile note \"$RUN/body.md\" '{note:$note}' > \"$RUN/draft.json\""
     },
     {
       "file": "references/gitlab/review.md",
-      "line": 125,
+      "line": 113,
       "section": "Draft reviews",
       "backend": "jq",
-      "example": "jq --slurpfile position \"$RUN/position-result.json\" '. + {position:$position[0].result}' \"$RUN/draft.json\" > \"$RUN/inline-draft.json\""
+      "example": "jq -e '.status == \"success\"' \"$RUN/position-result.json\" && jq --slurpfile position \"$RUN/position-result.json\" '. + {position:$position[0].result}' \"$RUN/draft.json\" > \"$RUN/inline-draft.json\""
     },
     {
       "file": "references/gitlab/review.md",
-      "line": 126,
+      "line": 114,
       "section": "Draft reviews",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/draft_notes\" --input \"$RUN/inline-draft.json\""
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/draft_notes\" --input \"$RUN/inline-draft.json\" | jq '{id}'"
     },
     {
       "file": "references/gitlab/review.md",
-      "line": 127,
+      "line": 115,
       "section": "Draft reviews",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I/draft_notes/$N\" --input \"$RUN/draft.json\""
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/draft_notes/$DRAFT_ID\" | jq '{id, note}'"
     },
     {
       "file": "references/gitlab/review.md",
-      "line": 128,
+      "line": 116,
       "section": "Draft reviews",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method DELETE \"projects/$P/merge_requests/$I/draft_notes/$N\""
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I/draft_notes/$DRAFT_ID\" --input \"$RUN/draft.json\" | jq '{id}'"
     },
     {
       "file": "references/gitlab/review.md",
-      "line": 129,
+      "line": 117,
       "section": "Draft reviews",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I/draft_notes/$N/publish\""
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I/draft_notes/$DRAFT_ID/publish\""
     },
     {
       "file": "references/gitlab/review.md",
-      "line": 130,
+      "line": 118,
       "section": "Draft reviews",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/draft_notes/bulk_publish\""
     },
     {
       "file": "references/gitlab/review.md",
-      "line": 140,
+      "line": 122,
+      "section": "Draft reviews",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method DELETE \"projects/$P/merge_requests/$I/draft_notes/$DRAFT_ID\""
+    },
+    {
+      "file": "references/gitlab/review.md",
+      "line": 130,
       "section": "Commit comments",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method GET \"projects/$SOURCE_P/repository/commits/$HEAD_OID/comments\" --field per_page=100 --field page=1"
     },
     {
       "file": "references/gitlab/review.md",
-      "line": 141,
+      "line": 131,
       "section": "Commit comments",
       "backend": "jq",
       "example": "jq -n --rawfile note \"$RUN/body.md\" '{note:$note,path:\"src/example.py\",line:42,line_type:\"new\"}' > \"$RUN/commit-note.json\""
     },
     {
       "file": "references/gitlab/review.md",
-      "line": 142,
+      "line": 132,
       "section": "Commit comments",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method POST \"projects/$SOURCE_P/repository/commits/$HEAD_OID/comments\" --input \"$RUN/commit-note.json\""
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$SOURCE_P/repository/commits/$HEAD_OID/comments\" --input \"$RUN/commit-note.json\" | jq '{line, path}'"
     },
     {
       "file": "references/gitlab/search.md",
@@ -2738,7 +3249,7 @@
       "line": 137,
       "section": "Read results and act",
       "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method GET \"projects/$ENCODED_PATH\""
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$ENCODED_PATH\" | jq '{id, path_with_namespace}'"
     },
     {
       "file": "references/gitlab/work-items.md",
@@ -2812,409 +3323,493 @@
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 40,
-      "section": "Issues",
-      "backend": "glab",
-      "example": "glab api --hostname \"$H\" --method DELETE \"projects/$P/issues/$ISSUE_IID\""
-    },
-    {
-      "file": "references/gitlab/work-items.md",
-      "line": 49,
+      "line": 48,
       "section": "Issues",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method GET \"projects/$P/issues/$ISSUE_IID/notes\" --field per_page=100 --field page=1"
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 50,
+      "line": 49,
       "section": "Issues",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method POST \"projects/$P/issues/$ISSUE_IID/notes\" --input \"$RUN/body.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 51,
+      "line": 50,
       "section": "Issues",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/issues/$ISSUE_IID/notes/$N\" --input \"$RUN/body.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 52,
+      "line": 51,
+      "section": "Issues",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/issues/$ISSUE_IID/notes/$N\""
+    },
+    {
+      "file": "references/gitlab/work-items.md",
+      "line": 57,
+      "section": "Issues",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method DELETE \"projects/$P/issues/$ISSUE_IID\""
+    },
+    {
+      "file": "references/gitlab/work-items.md",
+      "line": 58,
       "section": "Issues",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method DELETE \"projects/$P/issues/$ISSUE_IID/notes/$N\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 63,
+      "line": 69,
       "section": "Typed items and hierarchy",
       "backend": "jq",
       "example": "jq -n --rawfile query \"$SKILL/assets/graphql/gitlab/work-item-types.graphql\" --arg path \"$NS\" '{query:$query,variables:{path:$path}}' > \"$RUN/types-request.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 64,
+      "line": 70,
       "section": "Typed items and hierarchy",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method POST graphql --input \"$RUN/types-request.json\" > \"$RUN/types.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 65,
+      "line": 71,
       "section": "Typed items and hierarchy",
       "backend": "jq",
       "example": "jq -e '(.errors // [] | length) == 0 and .data.namespace != null' \"$RUN/types.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 66,
+      "line": 72,
       "section": "Typed items and hierarchy",
       "backend": "jq",
       "example": "jq '.data.namespace.workItemTypes' \"$RUN/types.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 72,
+      "line": 78,
       "section": "Typed items and hierarchy",
       "backend": "jq",
       "example": "CURSOR=$(jq -er '.data.namespace.workItemTypes.pageInfo.endCursor | select(type == \"string\" and length > 0)' \"$RUN/types.json\")"
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 73,
+      "line": 79,
       "section": "Typed items and hierarchy",
       "backend": "jq",
       "example": "jq --arg cursor \"$CURSOR\" '.variables.after=$cursor' \"$RUN/types-request.json\" > \"$RUN/types-next-request.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 74,
+      "line": 80,
       "section": "Typed items and hierarchy",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method POST graphql --input \"$RUN/types-next-request.json\" > \"$RUN/types-next.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 81,
+      "line": 87,
       "section": "Typed items and hierarchy",
       "backend": "jq",
       "example": "jq '.data.namespace.workItemTypes.nodes' \"$RUN/types.json\" > \"$RUN/types-all.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 83,
+      "line": 89,
       "section": "Typed items and hierarchy",
       "backend": "jq",
       "example": "jq -s '[.[].data.namespace.workItemTypes.nodes[]]' \"$RUN/types.json\" \"$RUN/types-next.json\" > \"$RUN/types-all.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 85,
+      "line": 91,
       "section": "Typed items and hierarchy",
       "backend": "jq",
       "example": "TYPE_ID=$(jq -er '[.[] | select(.name == \"Epic\")] | if length == 1 then .[0].id else error(\"ambiguous or unavailable type\") end' \"$RUN/types-all.json\")"
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 86,
+      "line": 92,
       "section": "Typed items and hierarchy",
       "backend": "jq",
       "example": "jq -n --rawfile query \"$SKILL/assets/graphql/gitlab/work-item-read.graphql\" --arg path \"$NS\" --arg iid \"$ITEM_IID\" '{query:$query,variables:{path:$path,iid:$iid}}' > \"$RUN/read-item.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 87,
+      "line": 93,
       "section": "Typed items and hierarchy",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method POST graphql --input \"$RUN/read-item.json\" > \"$RUN/item-before.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 88,
+      "line": 94,
       "section": "Typed items and hierarchy",
       "backend": "jq",
       "example": "jq -e '(.errors // [] | length) == 0 and .data.namespace.workItem != null' \"$RUN/item-before.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 89,
+      "line": 95,
       "section": "Typed items and hierarchy",
       "backend": "jq",
       "example": "jq -e --arg path \"$NS\" --arg type \"$TYPE_ID\" '(.errors // [] | length) == 0 and .data.namespace.fullPath == $path and .data.namespace.workItem != null and .data.namespace.workItem.workItemType.id == $type' \"$RUN/item-before.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 90,
+      "line": 96,
       "section": "Typed items and hierarchy",
       "backend": "jq",
       "example": "ITEM_GID=$(jq -er '.data.namespace.workItem.id' \"$RUN/item-before.json\")"
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 101,
+      "line": 107,
       "section": "Typed items and hierarchy",
       "backend": "jq",
       "example": "jq -n --rawfile query \"$SKILL/assets/graphql/gitlab/work-item-create.graphql\" --arg path \"$NS\" --arg type \"$TYPE_ID\" --arg title 'Harden password reset' --rawfile description \"$RUN/body.md\" '{query:$query,variables:{input:{namespacePath:$path,workItemTypeId:$type,title:$title,descriptionWidget:{description:$description}}}}' > \"$RUN/create-item.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 102,
+      "line": 108,
       "section": "Typed items and hierarchy",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method POST graphql --input \"$RUN/create-item.json\" > \"$RUN/create-item-result.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 103,
+      "line": 109,
       "section": "Typed items and hierarchy",
       "backend": "jq",
       "example": "jq -e '(.errors // [] | length) == 0 and .data.workItemCreate != null and (.data.workItemCreate.errors | type == \"array\" and length == 0) and .data.workItemCreate.workItem != null' \"$RUN/create-item-result.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 113,
+      "line": 119,
       "section": "Planning fields and state",
       "backend": "jq",
       "example": "jq -n --rawfile query \"$SKILL/assets/graphql/gitlab/work-item-update.graphql\" --arg id \"$ITEM_GID\" --arg title 'Harden password reset validation' --rawfile description \"$RUN/body.md\" '{query:$query,variables:{input:{id:$id,title:$title,descriptionWidget:{description:$description}}}}' > \"$RUN/update-item.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 114,
+      "line": 120,
       "section": "Planning fields and state",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method POST graphql --input \"$RUN/update-item.json\" > \"$RUN/update-item-result.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 116,
+      "line": 122,
       "section": "Planning fields and state",
       "backend": "jq",
       "example": "jq -n --rawfile query \"$SKILL/assets/graphql/gitlab/work-item-update.graphql\" --arg id \"$ITEM_GID\" '{query:$query,variables:{input:{id:$id,stateEvent:\"CLOSE\"}}}' > \"$RUN/close-item.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 117,
+      "line": 123,
       "section": "Planning fields and state",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method POST graphql --input \"$RUN/close-item.json\" > \"$RUN/close-item-result.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 118,
+      "line": 124,
       "section": "Planning fields and state",
       "backend": "jq",
       "example": "jq '.variables.input.stateEvent=\"REOPEN\"' \"$RUN/close-item.json\" > \"$RUN/reopen-item.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 119,
+      "line": 125,
       "section": "Planning fields and state",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method POST graphql --input \"$RUN/reopen-item.json\" > \"$RUN/reopen-item-result.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 121,
+      "line": 131,
       "section": "Planning fields and state",
       "backend": "jq",
       "example": "jq -n --rawfile query \"$SKILL/assets/graphql/gitlab/work-item-delete.graphql\" --arg id \"$ITEM_GID\" '{query:$query,variables:{input:{id:$id}}}' > \"$RUN/delete-item.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 122,
+      "line": 132,
       "section": "Planning fields and state",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method POST graphql --input \"$RUN/delete-item.json\" > \"$RUN/delete-item-result.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 131,
+      "line": 141,
       "section": "Planning fields and state",
       "backend": "jq",
       "example": "jq -n --rawfile query \"$SKILL/assets/graphql/gitlab/schema-input.graphql\" --arg name \"$INPUT_TYPE\" '{query:$query,variables:{name:$name}}' > \"$RUN/schema-request.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 132,
+      "line": 142,
       "section": "Planning fields and state",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method POST graphql --input \"$RUN/schema-request.json\" > \"$RUN/schema-result.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 133,
+      "line": 143,
       "section": "Planning fields and state",
       "backend": "jq",
       "example": "jq -e --arg name \"$INPUT_TYPE\" '(.errors // [] | length) == 0 and ([.data.__type // empty, .data.__schema.types[]?] | map(select(.name == $name)) | length == 1)' \"$RUN/schema-result.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 134,
+      "line": 144,
       "section": "Planning fields and state",
       "backend": "jq",
       "example": "jq --arg name \"$INPUT_TYPE\" '[.data.__type // empty, .data.__schema.types[]?][] | select(.name == $name)' \"$RUN/schema-result.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 137,
+      "line": 147,
       "section": "Planning fields and state",
       "backend": "jq",
       "example": "jq -n --arg id \"$ITEM_GID\" '{id:$id,confidential:true}' > \"$RUN/item-delta.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 138,
+      "line": 148,
       "section": "Planning fields and state",
       "backend": "jq",
       "example": "jq -n --rawfile query \"$SKILL/assets/graphql/gitlab/work-item-update.graphql\" --slurpfile input \"$RUN/item-delta.json\" '{query:$query,variables:{input:$input[0]}}' > \"$RUN/item-metadata.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 139,
+      "line": 149,
       "section": "Planning fields and state",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method POST graphql --input \"$RUN/item-metadata.json\" > \"$RUN/item-metadata-result.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 164,
+      "line": 174,
       "section": "Response checks and recovery",
       "backend": "jq",
       "example": "jq -e '(.errors // [] | length) == 0 and .data.workItemUpdate != null and (.data.workItemUpdate.errors | type == \"array\" and length == 0) and .data.workItemUpdate.workItem != null' \"$RUN/update-item-result.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 165,
+      "line": 175,
       "section": "Response checks and recovery",
       "backend": "jq",
       "example": "jq -e '(.errors // [] | length) == 0 and .data.workItemDelete != null and (.data.workItemDelete.errors | type == \"array\" and length == 0)' \"$RUN/delete-item-result.json\""
     },
     {
       "file": "references/gitlab/work-items.md",
-      "line": 167,
+      "line": 177,
       "section": "Response checks and recovery",
       "backend": "glab",
       "example": "glab api --hostname \"$H\" --method POST graphql --input \"$RUN/read-item.json\" > \"$RUN/item-after.json\""
     },
     {
       "file": "references/shared/command-conventions.md",
-      "line": 41,
-      "section": "Literal content",
+      "line": 67,
+      "section": "Files and literal content",
       "backend": "jq",
       "example": "jq -n --rawfile body \"$RUN/body.md\" '{body:$body}' > \"$RUN/body.json\""
     },
     {
       "file": "references/shared/helper-contracts.md",
       "line": 91,
-      "section": "Every helper command",
+      "section": "Command examples",
       "backend": "python3",
       "example": "python3 \"$SKILL/scripts/forge.py\" detect --repo \"$REPO\" --remote origin"
     },
     {
       "file": "references/shared/helper-contracts.md",
       "line": 92,
-      "section": "Every helper command",
+      "section": "Command examples",
       "backend": "python3",
       "example": "python3 \"$SKILL/scripts/forge.py\" preflight --policy \"$RUN/policy.json\" --host \"$H\" --project-id \"$P\" --repo \"$REPO\" --remote origin"
     },
     {
       "file": "references/shared/helper-contracts.md",
       "line": 93,
-      "section": "Every helper command",
+      "section": "Command examples",
       "backend": "python3",
       "example": "python3 \"$SKILL/scripts/forge.py\" change-state --policy \"$RUN/policy.json\" --host \"$H\" --project-id \"$P\" --number \"$I\" > \"$RUN/change-state.json\""
     },
     {
       "file": "references/shared/helper-contracts.md",
       "line": 95,
-      "section": "Every helper command",
+      "section": "Command examples",
       "backend": "python3",
       "example": "python3 \"$SKILL/scripts/forge.py\" fresh-pair < \"$RUN/fresh-pair.json\""
     },
     {
       "file": "references/shared/helper-contracts.md",
       "line": 96,
-      "section": "Every helper command",
+      "section": "Command examples",
       "backend": "python3",
       "example": "python3 \"$SKILL/scripts/forge.py\" note-reconcile < \"$RUN/note-reconcile.json\""
     },
     {
       "file": "references/shared/helper-contracts.md",
       "line": 97,
-      "section": "Every helper command",
+      "section": "Command examples",
       "backend": "python3",
       "example": "python3 \"$SKILL/scripts/forge.py\" inline-position < \"$RUN/inline-position.json\" > \"$RUN/position-result.json\""
     },
     {
       "file": "references/shared/helper-contracts.md",
-      "line": 104,
-      "section": "Every helper command",
+      "line": 107,
+      "section": "Command examples",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/forge.py\" change-state --policy \"$RUN/policy.json\" --host \"$H\" --project-id \"$P\" --number \"$I\" > \"$RUN/before.json\""
+    },
+    {
+      "file": "references/shared/helper-contracts.md",
+      "line": 108,
+      "section": "Command examples",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/forge.py\" change-state --policy \"$RUN/policy.json\" --host \"$H\" --project-id \"$P\" --number \"$I\" > \"$RUN/current.json\""
+    },
+    {
+      "file": "references/shared/helper-contracts.md",
+      "line": 110,
+      "section": "Command examples",
+      "backend": "jq",
+      "example": "jq -s add \"$RUN\"/notes-page-*.json > \"$RUN/all-notes.json\""
+    },
+    {
+      "file": "references/shared/helper-contracts.md",
+      "line": 112,
+      "section": "Command examples",
+      "backend": "jq",
+      "example": "jq -e '.diff_refs' \"$RUN/review-mr.json\" > \"$RUN/refs.json\""
+    },
+    {
+      "file": "references/shared/helper-contracts.md",
+      "line": 113,
+      "section": "Command examples",
+      "backend": "jq",
+      "example": "jq -e --arg p \"$FILE_PATH\" '[.diffs[] | select(.new_path == $p)] | if length == 1 then .[0] else error(\"file not found\") end' \"$RUN/review-version.json\" > \"$RUN/file-diff.json\""
+    },
+    {
+      "file": "references/shared/helper-contracts.md",
+      "line": 115,
+      "section": "Command examples",
+      "backend": "jq",
+      "example": "jq -e --arg p \"$FILE_PATH\" '[.[] | select(.filename == $p)] | if length == 1 then .[0] else error(\"file not found\") end' \"$RUN/files-page-1.json\" > \"$RUN/file.json\""
+    },
+    {
+      "file": "references/shared/helper-contracts.md",
+      "line": 116,
+      "section": "Command examples",
       "backend": "jq",
       "example": "jq -n --slurpfile before \"$RUN/before.json\" --slurpfile current \"$RUN/current.json\" '{before:$before[0].result,current:$current[0].result}' > \"$RUN/fresh-pair.json\""
     },
     {
       "file": "references/shared/helper-contracts.md",
-      "line": 105,
-      "section": "Every helper command",
+      "line": 117,
+      "section": "Command examples",
       "backend": "jq",
       "example": "jq -n --arg forge \"$FORGE\" --slurpfile notes \"$RUN/all-notes.json\" --arg marker '<!-- review:task-123 -->' --argjson actor_id 7 --rawfile desired_body \"$RUN/body.md\" '{forge:$forge,notes:$notes[0],marker:$marker,actor_id:$actor_id,desired_body:$desired_body}' > \"$RUN/note-reconcile.json\""
     },
     {
       "file": "references/shared/helper-contracts.md",
-      "line": 107,
-      "section": "Every helper command",
+      "line": 119,
+      "section": "Command examples",
       "backend": "jq",
       "example": "jq -n --slurpfile refs \"$RUN/refs.json\" --slurpfile diff \"$RUN/file-diff.json\" --arg head \"$HEAD_OID\" '{forge:\"gitlab\",refs:$refs[0],expected_head:$head,diff:$diff[0],side:\"new\",line:42}' > \"$RUN/inline-position.json\""
     },
     {
       "file": "references/shared/helper-contracts.md",
-      "line": 109,
-      "section": "Every helper command",
+      "line": 121,
+      "section": "Command examples",
       "backend": "jq",
       "example": "jq -n --slurpfile file \"$RUN/file.json\" --arg head \"$HEAD_OID\" '{forge:\"github\",head_sha:$head,expected_head:$head,file:$file[0],side:\"new\",line:42}' > \"$RUN/inline-position.json\""
     },
     {
-      "file": "references/shared/review.md",
-      "line": 17,
-      "section": "Scope",
+      "file": "references/shared/messages.md",
+      "line": 22,
+      "section": "Choose a template",
       "backend": "git",
-      "example": "git -C \"$REPO\" diff --no-ext-diff --no-textconv --stat \"$BASE_OID\" \"$HEAD_OID\""
+      "example": "git -C \"$REPO\" ls-tree -r --name-only \"refs/remotes/origin/$BASE\" | grep -iE '(issue|pull_request|merge_request)_templates?'"
+    },
+    {
+      "file": "references/shared/messages.md",
+      "line": 24,
+      "section": "Choose a template",
+      "backend": "jq",
+      "example": "jq -n --rawfile query \"$SKILL/assets/graphql/github/templates.graphql\" --arg owner \"${R%/*}\" --arg name \"${R#*/}\" '{query:$query,variables:{owner:$owner,name:$name}}' > \"$RUN/templates-request.json\""
+    },
+    {
+      "file": "references/shared/messages.md",
+      "line": 25,
+      "section": "Choose a template",
+      "backend": "gh",
+      "example": "gh api --hostname \"$H\" --method POST graphql --input \"$RUN/templates-request.json\""
+    },
+    {
+      "file": "references/shared/messages.md",
+      "line": 27,
+      "section": "Choose a template",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/templates/issues\""
+    },
+    {
+      "file": "references/shared/messages.md",
+      "line": 28,
+      "section": "Choose a template",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/templates/merge_requests\""
     },
     {
       "file": "references/shared/review.md",
-      "line": 18,
-      "section": "Scope",
+      "line": 11,
+      "section": "What to review",
       "backend": "git",
-      "example": "git -C \"$REPO\" diff --no-ext-diff --no-textconv \"$BASE_OID\" \"$HEAD_OID\" -- src/example.py"
+      "example": "git -C \"$REPO\" diff --no-ext-diff --no-textconv --stat --merge-base \"$TARGET_OID\" \"$HEAD_OID\""
     },
     {
       "file": "references/shared/review.md",
-      "line": 19,
-      "section": "Scope",
+      "line": 12,
+      "section": "What to review",
+      "backend": "git",
+      "example": "git -C \"$REPO\" diff --no-ext-diff --no-textconv --merge-base \"$TARGET_OID\" \"$HEAD_OID\" -- src/example.py"
+    },
+    {
+      "file": "references/shared/review.md",
+      "line": 13,
+      "section": "What to review",
       "backend": "git",
       "example": "git -C \"$REPO\" show \"$HEAD_OID:src/example.py\""
     },
     {
       "file": "references/shared/review.md",
-      "line": 21,
-      "section": "Scope",
+      "line": 14,
+      "section": "What to review",
       "backend": "git",
       "example": "git -C \"$REPO\" diff --cached --no-ext-diff --no-textconv"
     },
     {
       "file": "references/shared/review.md",
-      "line": 22,
-      "section": "Scope",
+      "line": 15,
+      "section": "What to review",
       "backend": "git",
       "example": "git -C \"$REPO\" diff --no-ext-diff --no-textconv"
     },
     {
       "file": "references/shared/review.md",
-      "line": 23,
-      "section": "Scope",
+      "line": 16,
+      "section": "What to review",
       "backend": "git",
-      "example": "git -C \"$REPO\" ls-files --others --exclude-standard -z"
+      "example": "git -C \"$REPO\" ls-files --others --exclude-standard"
     }
   ]
 }

@@ -26,6 +26,7 @@
 | Reading | reader.Reader.get/get_or_none/graphql/pages → core.run → core.json_load |
 | Offline checks | parse_remote, fresh_pair, staged_paths, reconcile_notes, diff_line, adapter.inline_position |
 | Process environment | reject_git_overrides; process_environment and FORGE_TOKEN_ENV shared by run and worktree fingerprints |
+| Worktree location | prepare_worktrees_dir, add_ignore_rule, WORKTREES_DIR |
 | Worktrees | worktrees.git/inspect → Store.load/save/locked/observe_owned → create/checkpoint/sync/finish_merge/candidate/validate/handover |
 | Owner-led removal | Store.remove → removal_blockers → begin → git worktree remove → removal_absent → finish; resume/reconcile use reconcile_removal |
 | Guidance tests | test_runtime_guidance.py parses every Bash fence, matches helper examples to argparse modes, checks forge parity and routing |

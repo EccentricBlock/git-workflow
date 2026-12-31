@@ -40,6 +40,8 @@ MARKERS = (
     "BISECT_START",
 )
 INVENTORY_LIMIT = 200000
+# Every managed worktree lives directly in this directory of the main checkout.
+WORKTREES_DIR = ".worktrees"
 
 
 def digest(value):
@@ -450,6 +452,35 @@ def preflight(repo, source, target):
     }
 
 
+def add_ignore_rule(path):
+    """Append the `.worktrees` rule to an ignore file unless it is already listed."""
+    require(not path.is_symlink(), "ignore_file_symlink")
+    text = path.read_bytes() if path.exists() else b""
+    listed = {f"{p}{WORKTREES_DIR}{q}".encode() for p in ("", "/") for q in ("", "/")}
+    if listed & {line.strip() for line in text.splitlines()}:
+        return False
+    with open(path, "ab") as stream:
+        if text and not text.endswith(b"\n"):
+            stream.write(b"\n")
+        stream.write(f"/{WORKTREES_DIR}/\n".encode())
+    return True
+
+
+def prepare_worktrees_dir(root, common):
+    """Create `.worktrees` and ignore it; True when the tracked `.gitignore` was changed.
+
+    The local exclude rule covers branches that do not carry the `.gitignore` line yet.
+    """
+    require(not git(root, "ls-files", "-z", "--", WORKTREES_DIR)[0], "worktrees_dir_tracked")
+    home = root / WORKTREES_DIR
+    require(not home.is_symlink(), "symlink_or_noncanonical_path")
+    home.mkdir(exist_ok=True)
+    info = common / "info"
+    info.mkdir(exist_ok=True)
+    add_ignore_rule(info / "exclude")
+    return add_ignore_rule(root / ".gitignore")
+
+
 def validate_inputs(inputs, target_ref, base):
     require(
         type(inputs) is dict
@@ -726,9 +757,10 @@ class Store:
             require_supported_tree(self.repo, inputs["source_oid"])
         else:
             require(inputs is None, "invalid_worker_inputs")
-        target = canonical(str(path), exists=False)
-        canonical(str(target.parent))
-        require(target.parent.is_dir(), "workspace_parent_missing")
+        root = canonical(self.observed["worktrees"][0]["worktree"])
+        home = root / WORKTREES_DIR
+        target = canonical(str(home / run_id if path is None else path), exists=False)
+        require(target.parent == home, "workspace_outside_worktrees_dir")
         require(
             not target.is_relative_to(self.directory.parent)
             and not self.directory.parent.is_relative_to(target),
@@ -739,7 +771,7 @@ class Store:
                 not target.is_relative_to(Path(w["worktree"]))
                 and not Path(w["worktree"]).is_relative_to(target)
                 for w in self.observed["worktrees"]
-                if w["worktree"] != str(target)
+                if w["worktree"] not in (str(target), str(root))
             ),
             "nested_workspace",
         )
@@ -761,10 +793,12 @@ class Store:
                     not target.is_relative_to(Path(w["worktree"]))
                     and not Path(w["worktree"]).is_relative_to(target)
                     for w in current["worktrees"]
-                    if w["worktree"] != str(target)
+                    if w["worktree"] not in (str(target), str(root))
                 ),
                 "nested_workspace",
             )
+            gitignore_updated = prepare_worktrees_dir(root, self.common)
+            canonical(str(target.parent))
             canonical(str(target), exists=False)
             if self.path(run_id).exists():
                 m = self.load(run_id, owner)
@@ -838,6 +872,8 @@ class Store:
                 "manifest": m,
                 "observed": observed,
                 "reused": False,
+                # True: the main checkout's .gitignore now has an uncommitted line to commit.
+                "gitignore_updated": gitignore_updated,
             }
 
     def checkpoint_locked(self, m):
@@ -1653,7 +1689,6 @@ def cli():
         if name in ("create", "prepare-candidate"):
             q.add_argument("--task-id", required=True)
             q.add_argument("--branch", required=True)
-            q.add_argument("--path", required=True)
             q.add_argument("--target-ref", required=True)
             q.add_argument("--base-oid" if name == "create" else "--source-ref", required=True)
         if name == "sync":
@@ -1673,12 +1708,10 @@ def cli():
         return preflight(a.repo, a.source_oid, a.target_oid)
     store = Store(a.repo, a.state_dir)
     if a.command == "create":
-        return store.create(
-            a.run_id, a.owner, a.task_id, a.branch, a.path, a.base_oid, a.target_ref
-        )
+        return store.create(a.run_id, a.owner, a.task_id, a.branch, None, a.base_oid, a.target_ref)
     if a.command == "prepare-candidate":
         return store.candidate(
-            a.run_id, a.owner, a.task_id, a.branch, a.path, a.source_ref, a.target_ref
+            a.run_id, a.owner, a.task_id, a.branch, None, a.source_ref, a.target_ref
         )
     if a.command == "sync":
         return store.sync(a.run_id, a.owner, a.target_oid, a.expected_head)

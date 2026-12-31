@@ -28,6 +28,7 @@ Remote URL → known host, else declared policy target, else the one CLI with a 
 
 ## Local state
 
+- Managed worktrees are created only at `<main checkout>/.worktrees/<run-id>`. The helper adds `/.worktrees/` to the root `.gitignore` (a change to commit) and to `.git/info/exclude`.
 - Worktrees share refs, config and stashes. Private journals sit outside trees; cooperative locks sit under the common Git directory in `git-workflows-locks`. Recovery refs are under `refs/git-workflows/`.
 - Intent precedes local mutation. Generation checks and atomic persistence protect journal consistency, not hostile same-user access or distributed concurrency.
 - Explicit check environments replace inherited variables; fingerprints use the effective environment.

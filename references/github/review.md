@@ -1,4 +1,4 @@
-# GitHub comments, reviews and threads
+# GitHub review comments and threads
 
 ## Contents
 
@@ -10,84 +10,103 @@
 - [Draft reviews](#draft-reviews)
 - [Commit comments](#commit-comments)
 
-- Load for publication, replies, resolution, pending reviews or inline comments. Review method: ../shared/review.md.
+Review method and reporting: ../shared/review.md. Post only when the request includes posting.
 
 ## Feedback resources
 
-| Resource | Address | Semantics |
-| --- | --- | --- |
-| Conversation comment | repository + issue comment ID | Not resolvable; lives under `issues/` endpoints |
-| Review | pull request + review ID | A verdict: COMMENT, APPROVE or REQUEST_CHANGES, with a body and inline comments |
-| Review comment | repository + review comment ID | Anchored to a diff line; replies form a thread |
-| Review thread | GraphQL node ID | Holds resolved state; only GraphQL exposes and changes it |
-| Commit comment | repository + commit comment ID | Not part of a pull request thread |
+| Resource | Notes |
+| --- | --- |
+| Conversation comment (`issues/` endpoints) | Cannot be resolved |
+| Review | A verdict: COMMENT, APPROVE or REQUEST_CHANGES, with inline comments |
+| Review comment | Attached to a diff line; replies form a thread |
+| Review thread | Has the resolved flag; only GraphQL reads or changes it |
+| Commit comment | Separate from pull request threads |
 
-- Never confuse comment, review and thread IDs.
-- Prepare the exact body and publication scope. Send UTF-8 JSON through a private file with `gh api --method METHOD --input FILE` and an explicit host.
-- A REQUEST_CHANGES review blocks merging under many rulesets. Use COMMENT unless a blocking verdict is authorized.
+- REQUEST_CHANGES blocks merging under many rules: use COMMENT unless a blocking verdict was asked for.
 
 ## Collect context
 
-- Follow ../shared/review.md for scope and method. `change-state` omits descriptions, comment bodies and patch content, so collect them separately.
-
 ```bash
-gh api --hostname "$H" --method GET "repos/$R/pulls/$I" > "$RUN/review-pr.json"
+gh api --hostname "$H" --method GET "repos/$R/pulls/$I" --jq '{title, body, state, draft, head: .head.sha, base: .base.ref}' > "$RUN/review-pr.json"
 gh api --hostname "$H" --method GET "repos/$R/pulls/$I/files" --field per_page=100 --field page=1 > "$RUN/files-page-1.json"
-gh api --hostname "$H" --method GET "repos/$R/pulls/$I/comments" --field per_page=100 --field page=1 > "$RUN/review-comments-page-1.json"
-gh api --hostname "$H" --method GET "repos/$R/issues/$I/comments" --field per_page=100 --field page=1 > "$RUN/comments-page-1.json"
+gh api --hostname "$H" --method GET "repos/$R/pulls/$I/comments" --field per_page=100 --field page=1 --jq 'map({id, path, line, user: .user.login, body, in_reply_to_id})'
+gh api --hostname "$H" --method GET "repos/$R/issues/$I/comments" --field per_page=100 --field page=1 --jq 'map({id, user: .user.login, body})'
 jq -n --rawfile query "$SKILL/assets/graphql/github/review-threads.graphql" --arg owner "${R%/*}" --arg name "${R#*/}" --argjson number "$I" '{query:$query,variables:{owner:$owner,name:$name,number:$number}}' > "$RUN/threads-request.json"
 gh api --hostname "$H" --method POST graphql --input "$RUN/threads-request.json" > "$RUN/threads.json"
 jq -e '(.errors // [] | length) == 0 and .data.repository.pullRequest != null' "$RUN/threads.json"
 ```
 
-- Collect remaining pages within declared bounds; follow `endCursor` through `variables.after` for threads.
-- The files list stops at 3,000 files, and GitHub omits `patch` for binary or very large files. Read those from Git and report anything unreviewed.
-- Confirm the head SHA is the same across the pull request, files and threads.
+- Follow `endCursor` through `variables.after` for more threads. The files list stops at 3,000 files and omits `patch` for binary or very large ones: read those with Git.
+- The files response has no SHA: re-read the pull request afterwards and require the same head.
+
+### Run the change locally
+
+- Fetch the head into its own ref and check it out in a detached worktree; your branch is untouched and forks work too. Read the code before running its tests, hooks or build scripts.
+
+```bash
+git -C "$REPO" fetch --no-tags origin "+refs/pull/$I/head:refs/remotes/review/$I"
+git -C "$REPO" rev-parse refs/remotes/review/$I
+git -C "$ROOT" worktree add --detach "$ROOT/.worktrees/review-$I" "refs/remotes/review/$I"
+```
+
+- The SHA must equal the head under review. `ROOT` and the ignore rule are set up as in SKILL.md, Worktrees. Afterwards: `git -C "$ROOT" worktree remove "$ROOT/.worktrees/review-$I"`.
 
 ## General comments
 
-- Use POST `repos/R/issues/I/comments` with `{body: ...}`. For repeat status updates include a stable, task-specific marker. Enumerate all comment pages and validate the marker **and actor ID** before update.
-- Zero matches after a timed-out POST is inconclusive; bounded requery and human reconciliation are safer than duplicate publication. Multiple matches are a conflict. Never overwrite a person's comment even if it contains a copied marker.
-- `note-reconcile` with `forge: github` returns `already_present`, `update_candidate` or `absent_not_proof_of_failed_write`; it never publishes. Delete only with explicit deletion scope.
-- Set `N` from the exact comment ID. Construct `body.json` as shown in ../shared/command-conventions.md.
+- For a status you will update, include a marker such as `<!-- review:task-123 -->`, and before updating check marker **and author**. Never overwrite a person's comment.
 
 ```bash
-gh api --hostname "$H" --method GET "repos/$R/issues/$I/comments" --field per_page=100 --field page=1
-gh api --hostname "$H" --method GET "repos/$R/issues/comments/$N"
-gh api --hostname "$H" --method POST "repos/$R/issues/$I/comments" --input "$RUN/body.json"
-gh api --hostname "$H" --method PATCH "repos/$R/issues/comments/$N" --input "$RUN/body.json"
-gh api --hostname "$H" --method DELETE "repos/$R/issues/comments/$N"
 gh pr comment "$I" --repo "$H/$R" --body-file "$RUN/body.md"
+gh api --hostname "$H" --method POST "repos/$R/issues/$I/comments" --input "$RUN/body.json" --jq '{id, html_url}'
+gh api --hostname "$H" --method GET "repos/$R/issues/$I/comments" --field per_page=100 --field page=1 > "$RUN/notes-page-1.json"
+gh api --hostname "$H" --method GET "repos/$R/issues/comments/$N" --jq '{id, user: .user.login, body}'
+gh api --hostname "$H" --method PATCH "repos/$R/issues/comments/$N" --input "$RUN/body.json" --jq '{id}'
+```
+
+```bash
+gh api --hostname "$H" --method DELETE "repos/$R/issues/comments/$N"
 ```
 
 ## Inline comments
 
-- A comment needs `commit_id`, `path`, `line` and `side`: `RIGHT` for added or context lines, `LEFT` for deleted lines. The line must be inside a diff hunk.
-- Use `inline-position` with the file's entry from `pulls/I/files` and the head SHA it was read at (../shared/helper-contracts.md). Reject a blocked result; check the head again before publishing.
-- Multi-line comments add `start_line` and `start_side`; the helper checks single lines only, so verify both ends.
-- Each standalone comment sends a notification. For several findings submit one review.
+- For a line you can see in the diff, post it directly. `side` is `RIGHT` for added or unchanged lines, `LEFT` for removed ones; the line must be inside a hunk.
+
+```bash
+jq -n --arg sha "$HEAD_OID" --arg path "$FILE_PATH" --argjson line 42 --rawfile body "$RUN/body.md" '{commit_id:$sha,path:$path,line:$line,side:"RIGHT",body:$body}' > "$RUN/inline.json"
+gh api --hostname "$H" --method POST "repos/$R/pulls/$I/comments" --input "$RUN/inline.json" --jq '{id, path, line}'
+```
+
+- When unsure (renames, removed or unchanged lines), check the position with `inline-position` (../shared/helper-contracts.md) first:
 
 ```bash
 jq -e '.status == "success" and .result.side != null' "$RUN/position-result.json"
 jq -n --rawfile body "$RUN/body.md" --slurpfile position "$RUN/position-result.json" '$position[0].result + {body:$body}' > "$RUN/inline.json"
-gh api --hostname "$H" --method POST "repos/$R/pulls/$I/comments" --input "$RUN/inline.json"
-gh api --hostname "$H" --method GET "repos/$R/pulls/comments/$N"
-gh api --hostname "$H" --method PATCH "repos/$R/pulls/comments/$N" --input "$RUN/body.json"
+```
+
+- `start_line` and `start_side` make a multi-line comment. For several findings submit one review instead of separate comments.
+
+```bash
+gh api --hostname "$H" --method GET "repos/$R/pulls/comments/$N" --jq '{id, path, line, body}'
+gh api --hostname "$H" --method PATCH "repos/$R/pulls/comments/$N" --input "$RUN/body.json" --jq '{id}'
+```
+
+```bash
 gh api --hostname "$H" --method DELETE "repos/$R/pulls/comments/$N"
 ```
 
-- A comment on a superseded line is shown as outdated. Report that; it is not a current review.
-
 ## Replies and resolution
 
-- Reply to the thread's first comment (`N`). `THREAD_ID` is the GraphQL node ID from the thread query or `change-state`.
-- Resolve or reopen only with delegated authority. Fixing code does not authorize resolving a person's substantive thread; report the fix and leave resolution to the reviewer.
+- Reply to the thread's first comment (`N`). `THREAD_ID` comes from the thread query or `change-state`.
+- After fixing something, reply with the commit that fixes it. Resolve only threads you opened, or when the user says to.
 
 ```bash
-gh api --hostname "$H" --method POST "repos/$R/pulls/$I/comments/$N/replies" --input "$RUN/body.json"
+gh api --hostname "$H" --method POST "repos/$R/pulls/$I/comments/$N/replies" --input "$RUN/body.json" --jq '{id}'
 jq -n --rawfile query "$SKILL/assets/graphql/github/thread-resolve.graphql" --arg id "$THREAD_ID" '{query:$query,variables:{threadId:$id}}' > "$RUN/resolve.json"
 gh api --hostname "$H" --method POST graphql --input "$RUN/resolve.json" > "$RUN/resolve-result.json"
 jq -e '(.errors // [] | length) == 0 and .data.resolveReviewThread.thread.isResolved == true' "$RUN/resolve-result.json"
+```
+
+```bash
 jq -n --rawfile query "$SKILL/assets/graphql/github/thread-unresolve.graphql" --arg id "$THREAD_ID" '{query:$query,variables:{threadId:$id}}' > "$RUN/unresolve.json"
 gh api --hostname "$H" --method POST graphql --input "$RUN/unresolve.json" > "$RUN/unresolve-result.json"
 jq -e '(.errors // [] | length) == 0 and .data.unresolveReviewThread.thread.isResolved == false' "$RUN/unresolve-result.json"
@@ -95,26 +114,28 @@ jq -e '(.errors // [] | length) == 0 and .data.unresolveReviewThread.thread.isRe
 
 ## Draft reviews
 
-- A review created without `event` is PENDING and visible only to its author. Each user has at most one pending review per pull request: list first, and never submit or delete findings you did not create.
-- Submitting publishes every comment in that pending review and needs that full scope.
+- A review created without `event` is pending and visible only to you. One pending review per user: list first, and do not submit or delete comments you did not write.
+- Submitting publishes all of its comments.
 
 ```bash
-gh api --hostname "$H" --method GET "repos/$R/pulls/$I/reviews" --field per_page=100 --field page=1
-jq -n --arg sha "$HEAD_OID" --rawfile body "$RUN/body.md" --slurpfile position "$RUN/position-result.json" '{commit_id:$sha,comments:[($position[0].result|{path,line,side}) + {body:$body}]}' > "$RUN/pending-review.json"
+gh api --hostname "$H" --method GET "repos/$R/pulls/$I/reviews" --field per_page=100 --field page=1 --jq 'map({id, state, user: .user.login})'
+jq -n --arg sha "$HEAD_OID" --arg path "$FILE_PATH" --rawfile body "$RUN/body.md" '{commit_id:$sha,comments:[{path:$path,line:42,side:"RIGHT",body:$body}]}' > "$RUN/pending-review.json"
 gh api --hostname "$H" --method POST "repos/$R/pulls/$I/reviews" --input "$RUN/pending-review.json" > "$RUN/pending-result.json"
-gh api --hostname "$H" --method GET "repos/$R/pulls/$I/reviews/$REVIEW_ID/comments" --field per_page=100 --field page=1
+gh api --hostname "$H" --method GET "repos/$R/pulls/$I/reviews/$REVIEW_ID/comments" --field per_page=100 --field page=1 --jq 'map({id, path, body})'
 jq -n --rawfile body "$RUN/body.md" '{body:$body,event:"COMMENT"}' > "$RUN/submit-review.json"
-gh api --hostname "$H" --method POST "repos/$R/pulls/$I/reviews/$REVIEW_ID/events" --input "$RUN/submit-review.json"
-gh api --hostname "$H" --method DELETE "repos/$R/pulls/$I/reviews/$REVIEW_ID"
+gh api --hostname "$H" --method POST "repos/$R/pulls/$I/reviews/$REVIEW_ID/events" --input "$RUN/submit-review.json" --jq '{id, state}'
 ```
 
-- The delete call discards a pending review only. A submitted review cannot be deleted.
+```bash
+# Discards a pending review only:
+gh api --hostname "$H" --method DELETE "repos/$R/pulls/$I/reviews/$REVIEW_ID" --jq '{id, state}'
+```
 
 ## Commit comments
 
-- Commit comments are separate from pull request threads and do not resolve them. `path` plus `position` (the offset within that commit's diff, not a file line) anchor one to a change; omit both for a whole-commit comment.
+- `path` plus `position` (the offset in that commit's diff, not a file line) attach to a change; omit both to comment on the commit.
 
 ```bash
-gh api --hostname "$H" --method GET "repos/$R/commits/$HEAD_OID/comments" --field per_page=100 --field page=1
-gh api --hostname "$H" --method POST "repos/$R/commits/$HEAD_OID/comments" --input "$RUN/body.json"
+gh api --hostname "$H" --method GET "repos/$R/commits/$HEAD_OID/comments" --field per_page=100 --field page=1 --jq 'map({id, path, body})'
+gh api --hostname "$H" --method POST "repos/$R/commits/$HEAD_OID/comments" --input "$RUN/body.json" --jq '{id}'
 ```

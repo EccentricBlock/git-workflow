@@ -27,7 +27,7 @@ class WorktreeReview(Repositories):
     def test_ready_candidate_without_merge_reports_required_step(self):
         self.topic_commit()
         target = self.head()
-        source = self.head(self.base / "worker")
+        source = self.head(self.trees / "worker")
         inputs = {
             "source_ref": "refs/heads/topic",
             "source_oid": source,
@@ -40,7 +40,7 @@ class WorktreeReview(Repositories):
             "owner",
             "task",
             "integration/candidate",
-            str(self.base / "candidate"),
+            str(self.trees / "candidate"),
             target,
             "refs/heads/main",
             "candidate",
@@ -48,14 +48,14 @@ class WorktreeReview(Repositories):
         )
         result = self.candidate()
         self.assertEqual(result["status"], "needs_merge")
-        self.assertEqual(self.head(self.base / "candidate"), target)
+        self.assertEqual(self.head(self.trees / "candidate"), target)
 
     def test_hidden_index_changes_block_handover(self):
         self.topic_commit()
         self.candidate()
         self.finish()
         self.store.validate("candidate", "owner", str(self.checks()))
-        tree = self.base / "candidate"
+        tree = self.trees / "candidate"
         for flag in ("assume-unchanged", "skip-worktree"):
             with self.subTest(flag=flag):
                 self.git("update-index", "--" + flag, "base.txt", repo=tree)
@@ -68,7 +68,7 @@ class WorktreeReview(Repositories):
     def test_unsupported_resolution_refused_before_commit(self):
         self.topic_commit()
         self.candidate()
-        tree = self.base / "candidate"
+        tree = self.trees / "candidate"
         before = self.head(tree)
         (tree / ".gitattributes").write_text("*.bin filter=lfs\n")
         self.git("add", "--", ".gitattributes", repo=tree)
@@ -165,12 +165,12 @@ class WorktreeReview(Repositories):
             with self.assertRaises(g.GuardError):
                 self.store.checkpoint("worker", "owner")
             self.assertEqual(path.read_bytes(), before)
-            self.assertTrue((self.base / "worker").exists())
+            self.assertTrue((self.trees / "worker").exists())
         path.write_bytes(original)
 
     def test_reuse_dirty_worker_reports_dirty_without_effect(self):
         self.create()
-        (self.base / "worker/new").write_text("valuable")
+        (self.trees / "worker/new").write_text("valuable")
         result = self.create()
         self.assertEqual(result["status"], "dirty")
         self.assertTrue(result["reused"])
@@ -221,7 +221,7 @@ class WorktreeReview(Repositories):
     def test_external_abort_requires_review(self):
         self.topic_commit()
         self.candidate()
-        self.git("merge", "--abort", repo=self.base / "candidate")
+        self.git("merge", "--abort", repo=self.trees / "candidate")
         r = self.store.resume("candidate", "owner")
         self.assertIn(r["status"], ("needs_merge", "retained"))
         self.assertNotEqual(r["state"], "validated")

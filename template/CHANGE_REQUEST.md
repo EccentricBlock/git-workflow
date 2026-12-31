@@ -1,41 +1,40 @@
-<!-- Prefer a required repository template. Otherwise use this template.
-Required: Why, Changes, Validation. Replace instructions with evidence.
-Optional: include only relevant sections; remove unused sections and these comments.
-Do not invent test results, issue IDs, risk claims or approvals. -->
+<!-- Use the repository's template if it has one. Replace every {{...}}.
+Required: Why, Changes, Validation. Delete optional sections that do not apply, and all comments. -->
 ## Why
 
-- Describe the problem and who or what it affects.
+- {{The problem, and who or what it affects.}}
 
 ## Changes
 
-- Describe the resulting behavior and relevant scope.
+- {{Area}}: {{what now behaves differently}}.
+- {{Next change.}}
 
 ## Validation
 
-- Record the commands/checks run, revision and outcomes.
-- State required checks not run and the reason.
+- {{Command or check run, on which commit, and the result.}}
+- Not run: {{required check and why, or "none"}}.
 
-<!-- Optional: security, authorization, data handling or trust-boundary changes. -->
+<!-- Optional: security, authorization, data handling or trust boundaries. -->
 ## Security and data handling
 
-- Describe the changed boundary and supporting checks.
+- {{Changed boundary and the check that covers it.}}
 
 <!-- Optional: migrations, compatibility, configuration, deployment or feature flags. -->
 ## Rollout and rollback
 
-- Record ordering, prerequisites and rollback limits.
+- {{Order, prerequisites and limits on rollback.}}
 
-<!-- Optional: remaining defects, decisions or unverified dependencies. -->
+<!-- Optional: remaining defects, open decisions or unverified dependencies. -->
 ## Risks and follow-up
 
-- Record the specific risk, owner or required decision.
+- {{Specific risk, owner or decision needed.}}
 
-<!-- Optional: UI changes or behavior best explained by an image/example. -->
+<!-- Optional: UI changes or behavior best shown by example. -->
 ## Screenshots or examples
 
-- Add relevant evidence without secrets or personal data.
+- {{Evidence without secrets or personal data.}}
 
-<!-- Optional: supplied work items, incidents or design documents. -->
+<!-- Optional: related tickets, issues, incidents or designs. -->
 ## Related work
 
-- Add verified full URLs. Use closing keywords only when closure is intended.
+- {{Full URL or reference. Use a closing keyword only when merging should close it.}}

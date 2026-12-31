@@ -9,12 +9,12 @@
 - [Change state and preflight](#change-state-and-preflight)
 - [Freshness and positions](#freshness-and-positions)
 - [Errors](#errors)
-- [Every helper command](#every-helper-command)
+- [Command examples](#command-examples)
 
 ## Runtime and CLI
 
 - Python 3.12+, Linux; standard library only. Invoke `scripts/forge.py` by absolute path from any working directory. `--help` and argparse usage use ordinary text; operations emit one JSON envelope to stdout. Exit 0 means completed read or check; exit 2 means blocked, invalid or environment failure.
-- No traceback, raw subprocess stderr, secret input or supplied body is printed on expected errors. `forge.py` has no write modes. The separate `worktrees.py` local mutation contract is in ../git/worktree-lifecycle.md. Both reject inherited Git directory, index, object and config injection overrides.
+- No traceback, raw subprocess stderr, secret input or supplied body is printed on expected errors. `forge.py` has no write modes. The separate `worktrees.py` local mutation contract is in ../git/worktree-helper.md. Both reject inherited Git directory, index, object and config injection overrides.
 - `gh` children receive only GitHub token variables and `glab` children only GitLab ones (including `CI_JOB_TOKEN` and `JOB_TOKEN`). Git, its hooks, fsmonitor and helpers receive none. Variables that redirect requests, disable TLS verification or log them (`GH_HOST`, `GH_REPO`, `GITLAB_HOST`, `GITLAB_API_HOST`, debug variables and similar) are removed from CLI children; the host is always explicit. The helper runs `gh` and `glab` from `/`, so per-repository CLI configuration is ignored. `GITLAB_HOST` is passed on only when it names the target host: `glab` needs it to send an environment token to a host it has no stored configuration for.
 
 ## Forge detection
@@ -56,7 +56,7 @@
 | --- | --- |
 | project_path, change_number | Target repository identity |
 | source_project_id, source_project_verified | null ID means the source repository was deleted; verified only when the policy lists it. A GitLab head pipeline in an unlisted fork blocks the read with target_not_allowed |
-| source_branch, target_branch, head_sha, target_sha | Revision identity; target_sha is the target tip recorded by the forge |
+| source_branch, target_branch, head_sha, target_sha | Revision identity; target_sha is what the forge recorded for this change (GitHub `base.sha`), which can be older than the current target tip |
 | state, draft | `open`, `closed` or `merged` |
 | merge_commit_sha, squash_commit_sha, merged_at, closed_at | Merge evidence. GitHub reports the merge or squash result in merge_commit_sha only after merging, and never sets squash_commit_sha |
 | checks | id, name, kind, status, raw_status, required, allow_failure, sha |
@@ -82,9 +82,9 @@
 
 - Errors include `invalid_*` (shape or format), target_not_allowed, forge_ambiguous, forge_conflict, project_mismatch, change_mismatch, remote_mismatch, command_failed, graphql_error, process_timeout, operation_timeout, output_limit, page_limit, item_limit, pagination_changed_or_repeated, change_changed_during_read, snapshot_changed, stale_snapshot, marker_not_owned, ambiguous_note_marker, outdated_diff, incomplete_diff, truncated_hunk and line_not_in_diff. See troubleshooting.md for the next evidence to gather.
 
-## Every helper command
+## Command examples
 
-- Prepare the policy by copying `assets/policy.example.json` into the private run directory and replacing targets with verified forge, host, ID and path values.
+- Keep the policy in a persistent private file outside repositories, such as `${XDG_CONFIG_HOME:-$HOME/.config}/git-workflows/policy.json`: copy `assets/policy.example.json` and replace the targets with verified forge, host, ID and path values. The examples use a copy in `RUN`.
 
 ```bash
 cp "$SKILL/assets/policy.example.json" "$RUN/policy.json"
@@ -97,10 +97,22 @@ python3 "$SKILL/scripts/forge.py" note-reconcile < "$RUN/note-reconcile.json"
 python3 "$SKILL/scripts/forge.py" inline-position < "$RUN/inline-position.json" > "$RUN/position-result.json"
 ```
 
+- Write the input files first, as below. `before.json` and `current.json` must both be read within 120 seconds of `fresh-pair`.
+- `note-reconcile` needs `body.md` to contain the exact marker.
 - Build `fresh-pair.json` from two fresh `change-state` result objects, not their outer envelopes.
 - Build `note-reconcile.json` from all collected comment pages and the verified current actor. Set `FORGE` to the detected forge.
 
 ```bash
+# Fresh-pair: before the review, and again just before the write.
+python3 "$SKILL/scripts/forge.py" change-state --policy "$RUN/policy.json" --host "$H" --project-id "$P" --number "$I" > "$RUN/before.json"
+python3 "$SKILL/scripts/forge.py" change-state --policy "$RUN/policy.json" --host "$H" --project-id "$P" --number "$I" > "$RUN/current.json"
+# Note-reconcile: all comment pages saved by the forge's review.md as notes-page-N.json.
+jq -s add "$RUN"/notes-page-*.json > "$RUN/all-notes.json"
+# GitLab position, from the files saved by gitlab/review.md:
+jq -e '.diff_refs' "$RUN/review-mr.json" > "$RUN/refs.json"
+jq -e --arg p "$FILE_PATH" '[.diffs[] | select(.new_path == $p)] | if length == 1 then .[0] else error("file not found") end' "$RUN/review-version.json" > "$RUN/file-diff.json"
+# GitHub position, from the files page saved by github/review.md:
+jq -e --arg p "$FILE_PATH" '[.[] | select(.filename == $p)] | if length == 1 then .[0] else error("file not found") end' "$RUN/files-page-1.json" > "$RUN/file.json"
 jq -n --slurpfile before "$RUN/before.json" --slurpfile current "$RUN/current.json" '{before:$before[0].result,current:$current[0].result}' > "$RUN/fresh-pair.json"
 jq -n --arg forge "$FORGE" --slurpfile notes "$RUN/all-notes.json" --arg marker '<!-- review:task-123 -->' --argjson actor_id 7 --rawfile desired_body "$RUN/body.md" '{forge:$forge,notes:$notes[0],marker:$marker,actor_id:$actor_id,desired_body:$desired_body}' > "$RUN/note-reconcile.json"
 # GitLab position input:

@@ -15,11 +15,11 @@
 - Use the Issues REST API for supported issue fields; use WorkItem GraphQL for typed work items and epics. Do not route every `/work_items/` URL to Issues REST or assume every work item is a project issue.
 - Resolve epic/work-item IDs through the namespace query. Deprecated epic IDs do not equal WorkItem IDs; never rewrite a GID prefix.
 - Check type/widget/edition support and namespace membership. Never hard-code a work-item type ID or silently create an Issue when an Epic was requested.
-- Read action rules before writes. Existing create/update authority persists; deletion, confidentiality changes and cross-namespace moves require their own scope.
-- Supported actions here: list/read/search, create, update content/metadata, close/reopen and authorized delete. Bulk migration, namespace administration and automatic task synchronization remain excluded.
+- Deletion, confidentiality changes and moves between namespaces need their own permission.
 
 ## Issues
 
+- Write the body from a template and check it for unfilled placeholders first: ../shared/messages.md.
 - Set `P` to the verified issue project and `ISSUE_IID` to the issue's scoped IID. Use private reviewed body files as in ../shared/command-conventions.md.
 
 ```bash
@@ -37,7 +37,6 @@ glab api --hostname "$H" --method PUT "projects/$P/issues/$ISSUE_IID" --input "$
 glab api --hostname "$H" --method PUT "projects/$P/issues/$ISSUE_IID" --raw-field state_event=close
 glab api --hostname "$H" --method PUT "projects/$P/issues/$ISSUE_IID" --raw-field state_event=reopen
 glab api --hostname "$H" --method GET "projects/$P/issues/$ISSUE_IID"
-glab api --hostname "$H" --method DELETE "projects/$P/issues/$ISSUE_IID"
 ```
 
 - Examples are separate actions. On create, capture the returned IID and switch the verification read to that IID; do not use the example existing IID.
@@ -49,6 +48,13 @@ glab api --hostname "$H" --method DELETE "projects/$P/issues/$ISSUE_IID"
 glab api --hostname "$H" --method GET "projects/$P/issues/$ISSUE_IID/notes" --field per_page=100 --field page=1
 glab api --hostname "$H" --method POST "projects/$P/issues/$ISSUE_IID/notes" --input "$RUN/body.json"
 glab api --hostname "$H" --method PUT "projects/$P/issues/$ISSUE_IID/notes/$N" --input "$RUN/body.json"
+glab api --hostname "$H" --method GET "projects/$P/issues/$ISSUE_IID/notes/$N"
+```
+
+- Delete only when the user asks; it cannot be undone:
+
+```bash
+glab api --hostname "$H" --method DELETE "projects/$P/issues/$ISSUE_IID"
 glab api --hostname "$H" --method DELETE "projects/$P/issues/$ISSUE_IID/notes/$N"
 ```
 
@@ -117,12 +123,16 @@ jq -n --rawfile query "$SKILL/assets/graphql/gitlab/work-item-update.graphql" --
 glab api --hostname "$H" --method POST graphql --input "$RUN/close-item.json" > "$RUN/close-item-result.json"
 jq '.variables.input.stateEvent="REOPEN"' "$RUN/close-item.json" > "$RUN/reopen-item.json"
 glab api --hostname "$H" --method POST graphql --input "$RUN/reopen-item.json" > "$RUN/reopen-item-result.json"
-# Separately authorized deletion:
+```
+
+- Delete a work item only when the user asks; it cannot be undone:
+
+```bash
 jq -n --rawfile query "$SKILL/assets/graphql/gitlab/work-item-delete.graphql" --arg id "$ITEM_GID" '{query:$query,variables:{input:{id:$id}}}' > "$RUN/delete-item.json"
 glab api --hostname "$H" --method POST graphql --input "$RUN/delete-item.json" > "$RUN/delete-item-result.json"
 ```
 
-- gitlab.com answers this query with its whole schema (about 10 MB, above the usual read bound): allow 16 MiB for this one private file and pass only the selected type into context. Other servers may return just the type.
+- gitlab.com answers the schema-input query with its whole schema (about 10 MB, above the usual read bound): allow 16 MiB for this one private file and pass only the selected type into context. Other servers may return just the type.
 - For supported metadata widgets, inspect the actual input type before constructing the delta. Preserve existing lists unless replacement is requested. Clearing fields may require null, an empty list or a dedicated remove field; inspect that widget's schema/semantics.
 
 ```bash
@@ -168,6 +178,6 @@ glab api --hostname "$H" --method POST graphql --input "$RUN/read-item.json" > "
 ```
 
 - Apply the update-result check to close/reopen/metadata responses too. HTTP 200 with top-level errors, nonempty mutation errors, null data or missing result is not success.
-- Verify exact namespace/GID/IID and requested fields through a separate read. Add selected widget fields to the read query when verifying metadata beyond description; schema discovery identifies the actual widget type.
+- Verify exact namespace/GID/IID and requested fields through a separate read. To verify other metadata, copy `work-item-read.graphql` into `$RUN`, add the widget fields there and use the copy; do not edit the bundled file. Schema discovery identifies the actual widget type.
 - On create timeout, search bounded pages in the exact namespace and compare actor/content/time. One absent result does not prove failure. Never loop over GLQL results and mutate them without explicit item-set scope.
 - On update timeout, re-read and compare before/desired/current values; preserve concurrent human changes. On delete, confirm prior identity, successful mutation evidence and authorized-access continuity; null/404 alone may mean permission loss.
