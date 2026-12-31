@@ -1,0 +1,3 @@
+mutation WorkItemCreate($input: WorkItemCreateInput!) {
+  workItemCreate(input: $input) { errors workItem { id iid title state webUrl } }
+}

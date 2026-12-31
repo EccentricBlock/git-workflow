@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "operation_id": null,
+  "operation": null,
+  "target": {
+    "host": null,
+    "project_id": null,
+    "source_project_id": null,
+    "mr_iid": null,
+    "pipeline_project_id": null,
+    "pipeline_id": null,
+    "job_id": null
+  },
+  "actor_id": null,
+  "authority_reference": null,
+  "before": {
+    "source_sha": null,
+    "target_sha": null,
+    "read_at": null
+  },
+  "requested_delta": null,
+  "body_sha256": null,
+  "reconciliation_query": null,
+  "outcome": "prepared",
+  "after": null,
+  "postcondition_verified": false,
+  "evidence": [],
+  "warnings": []
+}

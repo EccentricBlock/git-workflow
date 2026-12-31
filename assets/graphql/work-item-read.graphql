@@ -1,0 +1,11 @@
+query WorkItemRead($path: ID!, $iid: String!) {
+  namespace(fullPath: $path) {
+    id fullPath
+    workItem(iid: $iid) {
+      id iid title state confidential webUrl createdAt updatedAt
+      author { id username }
+      workItemType { id name }
+      widgets { ... on WorkItemWidgetDescription { description } }
+    }
+  }
+}

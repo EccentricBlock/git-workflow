@@ -1,0 +1,3 @@
+mutation WorkItemUpdate($input: WorkItemUpdateInput!) {
+  workItemUpdate(input: $input) { errors workItem { id iid title state webUrl } }
+}

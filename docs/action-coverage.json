@@ -1,0 +1,2114 @@
+{
+  "version": "1.4.0",
+  "scope": "Runtime command inventory; alternatives and placeholders require the accompanying procedure. Static/parser/fixture checks do not certify live API compatibility.",
+  "count": 301,
+  "examples": [
+    {
+      "file": "SKILL.md",
+      "line": 29,
+      "section": "Start",
+      "backend": "bash",
+      "example": "bash \"$SKILL/scripts/install.sh\" --check-local"
+    },
+    {
+      "file": "SKILL.md",
+      "line": 30,
+      "section": "Start",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" inspect --repo \"$REPO\""
+    },
+    {
+      "file": "SKILL.md",
+      "line": 32,
+      "section": "Start",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET user"
+    },
+    {
+      "file": "SKILL.md",
+      "line": 33,
+      "section": "Start",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P\""
+    },
+    {
+      "file": "SKILL.md",
+      "line": 48,
+      "section": "Git and Commit Messages",
+      "backend": "git",
+      "example": "git -C \"$REPO\" diff --cached --check"
+    },
+    {
+      "file": "SKILL.md",
+      "line": 49,
+      "section": "Git and Commit Messages",
+      "backend": "git",
+      "example": "git -C \"$REPO\" diff --cached --stat"
+    },
+    {
+      "file": "SKILL.md",
+      "line": 50,
+      "section": "Git and Commit Messages",
+      "backend": "git",
+      "example": "git -C \"$REPO\" log -10 --format='%s'"
+    },
+    {
+      "file": "SKILL.md",
+      "line": 75,
+      "section": "Merge requests and review",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I\""
+    },
+    {
+      "file": "SKILL.md",
+      "line": 76,
+      "section": "Merge requests and review",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/diffs\" --field per_page=100 --field page=1"
+    },
+    {
+      "file": "SKILL.md",
+      "line": 91,
+      "section": "CI/CD",
+      "backend": "glab",
+      "example": "glab ci get --repo \"https://$H/group/project\" --merge-request \"$I\" --output json"
+    },
+    {
+      "file": "SKILL.md",
+      "line": 102,
+      "section": "Search, GLQL and work items",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/search\" --raw-field scope=merge_requests --raw-field search=authentication --field per_page=20 --field page=1"
+    },
+    {
+      "file": "references/command-reference.md",
+      "line": 36,
+      "section": "Literal content",
+      "backend": "jq",
+      "example": "jq -n --rawfile body \"$RUN/body.md\" '{body:$body}' > \"$RUN/body.json\""
+    },
+    {
+      "file": "references/command-reference.md",
+      "line": 37,
+      "section": "Literal content",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/notes\" --input \"$RUN/body.json\" > \"$RUN/posted.json\""
+    },
+    {
+      "file": "references/command-reference.md",
+      "line": 39,
+      "section": "Literal content",
+      "backend": "jq",
+      "example": "N=$(jq -er '.id | select(type == \"number\" and . > 0)' \"$RUN/posted.json\")"
+    },
+    {
+      "file": "references/command-reference.md",
+      "line": 40,
+      "section": "Literal content",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/notes/$N\" > \"$RUN/verified.json\""
+    },
+    {
+      "file": "references/command-reference.md",
+      "line": 41,
+      "section": "Literal content",
+      "backend": "jq",
+      "example": "jq -e --rawfile body \"$RUN/body.md\" '.body == $body' \"$RUN/verified.json\""
+    },
+    {
+      "file": "references/commit-messages.md",
+      "line": 12,
+      "section": "Choose the convention",
+      "backend": "git",
+      "example": "git -C \"$REPO\" log -20 --format='%h %s'"
+    },
+    {
+      "file": "references/commit-messages.md",
+      "line": 13,
+      "section": "Choose the convention",
+      "backend": "git",
+      "example": "git -C \"$REPO\" diff --cached --stat"
+    },
+    {
+      "file": "references/commit-messages.md",
+      "line": 14,
+      "section": "Choose the convention",
+      "backend": "git",
+      "example": "git -C \"$REPO\" diff --cached --no-ext-diff --no-textconv"
+    },
+    {
+      "file": "references/commit-messages.md",
+      "line": 54,
+      "section": "Write and verify",
+      "backend": "git",
+      "example": "git -C \"$REPO\" diff --cached --check"
+    },
+    {
+      "file": "references/commit-messages.md",
+      "line": 55,
+      "section": "Write and verify",
+      "backend": "git",
+      "example": "git -C \"$REPO\" commit --file \"$RUN/commit.txt\""
+    },
+    {
+      "file": "references/commit-messages.md",
+      "line": 56,
+      "section": "Write and verify",
+      "backend": "git",
+      "example": "git -C \"$REPO\" show --format=fuller --stat HEAD"
+    },
+    {
+      "file": "references/commit-messages.md",
+      "line": 57,
+      "section": "Write and verify",
+      "backend": "git",
+      "example": "git -C \"$REPO\" status --porcelain=v1 -z"
+    },
+    {
+      "file": "references/conflict-resolution.md",
+      "line": 33,
+      "section": "Inspect and resolve commands",
+      "backend": "git",
+      "example": "git -C \"$TREE\" status --porcelain=v1 -z"
+    },
+    {
+      "file": "references/conflict-resolution.md",
+      "line": 34,
+      "section": "Inspect and resolve commands",
+      "backend": "git",
+      "example": "git -C \"$TREE\" ls-files --unmerged -z"
+    },
+    {
+      "file": "references/conflict-resolution.md",
+      "line": 35,
+      "section": "Inspect and resolve commands",
+      "backend": "git",
+      "example": "git -C \"$TREE\" rev-parse --verify HEAD"
+    },
+    {
+      "file": "references/conflict-resolution.md",
+      "line": 36,
+      "section": "Inspect and resolve commands",
+      "backend": "git",
+      "example": "git -C \"$TREE\" rev-parse --verify MERGE_HEAD"
+    },
+    {
+      "file": "references/conflict-resolution.md",
+      "line": 38,
+      "section": "Inspect and resolve commands",
+      "backend": "git",
+      "example": "git -C \"$TREE\" cat-file blob \"$BLOB_OID\""
+    },
+    {
+      "file": "references/conflict-resolution.md",
+      "line": 39,
+      "section": "Inspect and resolve commands",
+      "backend": "git",
+      "example": "git -C \"$TREE\" --literal-pathspecs add -- src/example.py"
+    },
+    {
+      "file": "references/conflict-resolution.md",
+      "line": 40,
+      "section": "Inspect and resolve commands",
+      "backend": "git",
+      "example": "git -C \"$TREE\" diff --cached --no-ext-diff --no-textconv"
+    },
+    {
+      "file": "references/conflict-resolution.md",
+      "line": 41,
+      "section": "Inspect and resolve commands",
+      "backend": "git",
+      "example": "git -C \"$TREE\" diff --cached --check"
+    },
+    {
+      "file": "references/conflict-resolution.md",
+      "line": 42,
+      "section": "Inspect and resolve commands",
+      "backend": "git",
+      "example": "git -C \"$TREE\" ls-files --unmerged -z"
+    },
+    {
+      "file": "references/conflict-resolution.md",
+      "line": 50,
+      "section": "Inspect and resolve commands",
+      "backend": "git",
+      "example": "git -C \"$TREE\" -c rerere.enabled=false merge --no-ff --no-commit --no-autostash \"$INCOMING_OID\""
+    },
+    {
+      "file": "references/conflict-resolution.md",
+      "line": 51,
+      "section": "Inspect and resolve commands",
+      "backend": "git",
+      "example": "git -C \"$TREE\" -c rebase.autoStash=false -c rebase.updateRefs=false rebase --onto \"$NEW_BASE_OID\" \"$OLD_BASE_OID\" \"$BRANCH\""
+    },
+    {
+      "file": "references/conflict-resolution.md",
+      "line": 52,
+      "section": "Inspect and resolve commands",
+      "backend": "git",
+      "example": "git -C \"$TREE\" cherry-pick --no-commit \"$COMMIT_OID\""
+    },
+    {
+      "file": "references/conflict-resolution.md",
+      "line": 54,
+      "section": "Inspect and resolve commands",
+      "backend": "git",
+      "example": "git -C \"$TREE\" merge --continue"
+    },
+    {
+      "file": "references/conflict-resolution.md",
+      "line": 55,
+      "section": "Inspect and resolve commands",
+      "backend": "git",
+      "example": "git -C \"$TREE\" -c rebase.autoStash=false -c rebase.updateRefs=false rebase --continue"
+    },
+    {
+      "file": "references/conflict-resolution.md",
+      "line": 56,
+      "section": "Inspect and resolve commands",
+      "backend": "git",
+      "example": "git -C \"$TREE\" cherry-pick --continue"
+    },
+    {
+      "file": "references/conflict-resolution.md",
+      "line": 58,
+      "section": "Inspect and resolve commands",
+      "backend": "git",
+      "example": "git -C \"$TREE\" merge --abort"
+    },
+    {
+      "file": "references/conflict-resolution.md",
+      "line": 59,
+      "section": "Inspect and resolve commands",
+      "backend": "git",
+      "example": "git -C \"$TREE\" rebase --abort"
+    },
+    {
+      "file": "references/conflict-resolution.md",
+      "line": 60,
+      "section": "Inspect and resolve commands",
+      "backend": "git",
+      "example": "git -C \"$TREE\" cherry-pick --abort"
+    },
+    {
+      "file": "references/conflict-resolution.md",
+      "line": 62,
+      "section": "Inspect and resolve commands",
+      "backend": "git",
+      "example": "git -C \"$TREE\" range-diff \"$OLD_BASE_OID..$OLD_HEAD_OID\" \"$NEW_BASE_OID..HEAD\""
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 63,
+      "section": "General notes, replies and resolution commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/notes\" --field per_page=100 --field page=1"
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 64,
+      "section": "General notes, replies and resolution commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/notes/$N\""
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 65,
+      "section": "General notes, replies and resolution commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/notes\" --input \"$RUN/body.json\""
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 66,
+      "section": "General notes, replies and resolution commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I/notes/$N\" --input \"$RUN/body.json\""
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 67,
+      "section": "General notes, replies and resolution commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method DELETE \"projects/$P/merge_requests/$I/notes/$N\""
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 68,
+      "section": "General notes, replies and resolution commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/discussions\" --field per_page=100 --field page=1"
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 69,
+      "section": "General notes, replies and resolution commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/discussions/$D\""
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 70,
+      "section": "General notes, replies and resolution commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/discussions\" --input \"$RUN/body.json\""
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 71,
+      "section": "General notes, replies and resolution commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/discussions/$D/notes\" --input \"$RUN/body.json\""
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 72,
+      "section": "General notes, replies and resolution commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I/discussions/$D/notes/$N\" --input \"$RUN/body.json\""
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 73,
+      "section": "General notes, replies and resolution commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method DELETE \"projects/$P/merge_requests/$I/discussions/$D/notes/$N\""
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 74,
+      "section": "General notes, replies and resolution commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I/discussions/$D\" --field resolved=true"
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 75,
+      "section": "General notes, replies and resolution commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I/discussions/$D\" --field resolved=false"
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 81,
+      "section": "General notes, replies and resolution commands",
+      "backend": "glab",
+      "example": "glab mr note create \"$I\" --repo \"https://$H/group/project\" --resolvable=false < \"$RUN/body.md\""
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 82,
+      "section": "General notes, replies and resolution commands",
+      "backend": "glab",
+      "example": "glab mr note create \"$I\" --repo \"https://$H/group/project\" --reply \"$D\" < \"$RUN/body.md\""
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 92,
+      "section": "Positioned and draft comments",
+      "backend": "jq",
+      "example": "jq -e '.status == \"success\" and .result.position_type == \"text\"' \"$RUN/position-result.json\""
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 93,
+      "section": "Positioned and draft comments",
+      "backend": "jq",
+      "example": "jq -n --rawfile body \"$RUN/body.md\" --slurpfile position \"$RUN/position-result.json\" '{body:$body,position:$position[0].result}' > \"$RUN/inline.json\""
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 94,
+      "section": "Positioned and draft comments",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/discussions\" --input \"$RUN/inline.json\""
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 96,
+      "section": "Positioned and draft comments",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/draft_notes\" --field per_page=100 --field page=1"
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 97,
+      "section": "Positioned and draft comments",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/draft_notes/$N\""
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 98,
+      "section": "Positioned and draft comments",
+      "backend": "jq",
+      "example": "jq -n --rawfile note \"$RUN/body.md\" '{note:$note}' > \"$RUN/draft.json\""
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 100,
+      "section": "Positioned and draft comments",
+      "backend": "jq",
+      "example": "jq --slurpfile position \"$RUN/position-result.json\" '. + {position:$position[0].result}' \"$RUN/draft.json\" > \"$RUN/inline-draft.json\""
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 101,
+      "section": "Positioned and draft comments",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/draft_notes\" --input \"$RUN/inline-draft.json\""
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 102,
+      "section": "Positioned and draft comments",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I/draft_notes/$N\" --input \"$RUN/draft.json\""
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 103,
+      "section": "Positioned and draft comments",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method DELETE \"projects/$P/merge_requests/$I/draft_notes/$N\""
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 104,
+      "section": "Positioned and draft comments",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I/draft_notes/$N/publish\""
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 105,
+      "section": "Positioned and draft comments",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/draft_notes/bulk_publish\""
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 112,
+      "section": "Positioned and draft comments",
+      "backend": "glab",
+      "example": "glab mr note create \"$I\" --repo \"https://$H/group/project\" --file src/example.py --line 42:48 < \"$RUN/body.md\""
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 113,
+      "section": "Positioned and draft comments",
+      "backend": "glab",
+      "example": "glab mr note create \"$I\" --repo \"https://$H/group/project\" --file src/example.py --old-line 42 < \"$RUN/body.md\""
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 120,
+      "section": "Positioned and draft comments",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$SOURCE_P/repository/commits/$HEAD_OID/comments\" --field per_page=100 --field page=1"
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 121,
+      "section": "Positioned and draft comments",
+      "backend": "jq",
+      "example": "jq -n --rawfile note \"$RUN/body.md\" '{note:$note,path:\"src/example.py\",line:42,line_type:\"new\"}' > \"$RUN/commit-note.json\""
+    },
+    {
+      "file": "references/discussions.md",
+      "line": 122,
+      "section": "Positioned and draft comments",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$SOURCE_P/repository/commits/$HEAD_OID/comments\" --input \"$RUN/commit-note.json\""
+    },
+    {
+      "file": "references/environment.md",
+      "line": 48,
+      "section": "Setup and identity commands",
+      "backend": "bash",
+      "example": "bash \"$SKILL/scripts/install.sh\" --check-local"
+    },
+    {
+      "file": "references/environment.md",
+      "line": 49,
+      "section": "Setup and identity commands",
+      "backend": "bash",
+      "example": "bash \"$SKILL/scripts/install.sh\" --check"
+    },
+    {
+      "file": "references/environment.md",
+      "line": 50,
+      "section": "Setup and identity commands",
+      "backend": "bash",
+      "example": "bash \"$SKILL/scripts/install.sh\" --install-system"
+    },
+    {
+      "file": "references/environment.md",
+      "line": 51,
+      "section": "Setup and identity commands",
+      "backend": "git",
+      "example": "git --version"
+    },
+    {
+      "file": "references/environment.md",
+      "line": 52,
+      "section": "Setup and identity commands",
+      "backend": "glab",
+      "example": "glab --version"
+    },
+    {
+      "file": "references/environment.md",
+      "line": 53,
+      "section": "Setup and identity commands",
+      "backend": "jq",
+      "example": "jq --version"
+    },
+    {
+      "file": "references/environment.md",
+      "line": 54,
+      "section": "Setup and identity commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" rev-parse --path-format=absolute --show-toplevel --git-common-dir"
+    },
+    {
+      "file": "references/environment.md",
+      "line": 55,
+      "section": "Setup and identity commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" worktree list --porcelain -z"
+    },
+    {
+      "file": "references/environment.md",
+      "line": 56,
+      "section": "Setup and identity commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" status --porcelain=v1 -z"
+    },
+    {
+      "file": "references/environment.md",
+      "line": 57,
+      "section": "Setup and identity commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" symbolic-ref --quiet HEAD"
+    },
+    {
+      "file": "references/environment.md",
+      "line": 58,
+      "section": "Setup and identity commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" rev-parse --verify HEAD"
+    },
+    {
+      "file": "references/environment.md",
+      "line": 60,
+      "section": "Setup and identity commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" remote get-url --all origin"
+    },
+    {
+      "file": "references/environment.md",
+      "line": 61,
+      "section": "Setup and identity commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" remote get-url --push --all origin"
+    },
+    {
+      "file": "references/environment.md",
+      "line": 62,
+      "section": "Setup and identity commands",
+      "backend": "glab",
+      "example": "glab auth status --hostname \"$H\""
+    },
+    {
+      "file": "references/environment.md",
+      "line": 64,
+      "section": "Setup and identity commands",
+      "backend": "glab",
+      "example": "glab auth login --hostname \"$H\""
+    },
+    {
+      "file": "references/environment.md",
+      "line": 65,
+      "section": "Setup and identity commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET user"
+    },
+    {
+      "file": "references/environment.md",
+      "line": 66,
+      "section": "Setup and identity commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P\""
+    },
+    {
+      "file": "references/environment.md",
+      "line": 67,
+      "section": "Setup and identity commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"groups/$G\""
+    },
+    {
+      "file": "references/environment.md",
+      "line": 68,
+      "section": "Setup and identity commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET version"
+    },
+    {
+      "file": "references/glql.md",
+      "line": 26,
+      "section": "Query execution",
+      "backend": "jq",
+      "example": "jq -n --rawfile yaml \"$RUN/query.yaml\" '{glql_yaml:$yaml}' > \"$RUN/glql-request.json\""
+    },
+    {
+      "file": "references/glql.md",
+      "line": 27,
+      "section": "Query execution",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST glql --input \"$RUN/glql-request.json\" > \"$RUN/glql-page.json\""
+    },
+    {
+      "file": "references/glql.md",
+      "line": 28,
+      "section": "Query execution",
+      "backend": "jq",
+      "example": "jq -e '.success == true and .error == null and (.data.nodes | type == \"array\") and (.data.pageInfo.hasNextPage | type == \"boolean\")' \"$RUN/glql-page.json\""
+    },
+    {
+      "file": "references/glql.md",
+      "line": 74,
+      "section": "Results and pagination",
+      "backend": "jq",
+      "example": "jq '[.data.nodes[] | {id,iid,reference,title,state,webUrl}]' \"$RUN/glql-page.json\""
+    },
+    {
+      "file": "references/glql.md",
+      "line": 75,
+      "section": "Results and pagination",
+      "backend": "jq",
+      "example": "jq '[.data.nodes[] | {reference,title,author:.author.username,assignees:[.assignees.nodes[]?.username],labels:[.labels.nodes[]?.title]}]' \"$RUN/glql-page.json\""
+    },
+    {
+      "file": "references/glql.md",
+      "line": 76,
+      "section": "Results and pagination",
+      "backend": "jq",
+      "example": "jq '{count:.data.count,hasNextPage:.data.pageInfo.hasNextPage,endCursor:.data.pageInfo.endCursor}' \"$RUN/glql-page.json\""
+    },
+    {
+      "file": "references/glql.md",
+      "line": 78,
+      "section": "Results and pagination",
+      "backend": "jq",
+      "example": "CURSOR=$(jq -er '.data.pageInfo.endCursor | select(type == \"string\" and length > 0)' \"$RUN/glql-page.json\")"
+    },
+    {
+      "file": "references/glql.md",
+      "line": 79,
+      "section": "Results and pagination",
+      "backend": "jq",
+      "example": "jq --arg cursor \"$CURSOR\" '. + {after:$cursor}' \"$RUN/glql-request.json\" > \"$RUN/glql-next.json\""
+    },
+    {
+      "file": "references/glql.md",
+      "line": 80,
+      "section": "Results and pagination",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST glql --input \"$RUN/glql-next.json\" > \"$RUN/glql-next-page.json\""
+    },
+    {
+      "file": "references/helper-contracts.md",
+      "line": 67,
+      "section": "Every helper command",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/gitlab_guard.py\" preflight --policy \"$RUN/policy.json\" --host \"$H\" --project-id \"$P\" --repo \"$REPO\" --remote origin"
+    },
+    {
+      "file": "references/helper-contracts.md",
+      "line": 68,
+      "section": "Every helper command",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/gitlab_guard.py\" mr-state --policy \"$RUN/policy.json\" --host \"$H\" --project-id \"$P\" --repo \"$REPO\" --mr-iid \"$I\" > \"$RUN/mr-state.json\""
+    },
+    {
+      "file": "references/helper-contracts.md",
+      "line": 70,
+      "section": "Every helper command",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/gitlab_guard.py\" fresh-pair < \"$RUN/fresh-pair.json\""
+    },
+    {
+      "file": "references/helper-contracts.md",
+      "line": 71,
+      "section": "Every helper command",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/gitlab_guard.py\" note-reconcile < \"$RUN/note-reconcile.json\""
+    },
+    {
+      "file": "references/helper-contracts.md",
+      "line": 72,
+      "section": "Every helper command",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/gitlab_guard.py\" inline-position < \"$RUN/inline-position.json\" > \"$RUN/position-result.json\""
+    },
+    {
+      "file": "references/helper-contracts.md",
+      "line": 80,
+      "section": "Every helper command",
+      "backend": "jq",
+      "example": "jq -n --slurpfile before \"$RUN/before.json\" --slurpfile current \"$RUN/current.json\" '{before:$before[0].result,current:$current[0].result}' > \"$RUN/fresh-pair.json\""
+    },
+    {
+      "file": "references/helper-contracts.md",
+      "line": 81,
+      "section": "Every helper command",
+      "backend": "jq",
+      "example": "jq -n --slurpfile notes \"$RUN/all-notes.json\" --arg marker '<!-- review:task-123 -->' --argjson actor_id 7 --rawfile desired_body \"$RUN/body.md\" '{notes:$notes[0],marker:$marker,actor_id:$actor_id,desired_body:$desired_body}' > \"$RUN/note-reconcile.json\""
+    },
+    {
+      "file": "references/helper-contracts.md",
+      "line": 82,
+      "section": "Every helper command",
+      "backend": "jq",
+      "example": "jq -n --slurpfile refs \"$RUN/refs.json\" --slurpfile diff \"$RUN/file-diff.json\" --arg head \"$HEAD_OID\" '{refs:$refs[0],expected_head:$head,diff:$diff[0],side:\"new\",line:42}' > \"$RUN/inline-position.json\""
+    },
+    {
+      "file": "references/integration.md",
+      "line": 38,
+      "section": "Preflight, candidate and validation commands",
+      "backend": "git",
+      "example": "SOURCE_OID=$(git -C \"$REPO\" rev-parse --verify --end-of-options 'refs/heads/agent/change^{commit}')"
+    },
+    {
+      "file": "references/integration.md",
+      "line": 39,
+      "section": "Preflight, candidate and validation commands",
+      "backend": "git",
+      "example": "TARGET_OID=$(git -C \"$REPO\" rev-parse --verify --end-of-options 'refs/heads/main^{commit}')"
+    },
+    {
+      "file": "references/integration.md",
+      "line": 40,
+      "section": "Preflight, candidate and validation commands",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" preflight --repo \"$REPO\" --source-oid \"$SOURCE_OID\" --target-oid \"$TARGET_OID\""
+    },
+    {
+      "file": "references/integration.md",
+      "line": 41,
+      "section": "Preflight, candidate and validation commands",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" prepare-candidate --repo \"$REPO\" --state-dir \"$STATE\" --run-id candidate --owner \"$OWNER\" --task-id change --branch integration/change --path /absolute/worktrees/candidate --source-ref refs/heads/agent/change --target-ref refs/heads/main"
+    },
+    {
+      "file": "references/integration.md",
+      "line": 43,
+      "section": "Preflight, candidate and validation commands",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" finish-merge --repo \"$REPO\" --state-dir \"$STATE\" --run-id candidate --owner \"$OWNER\" --message 'Integrate reviewed change'"
+    },
+    {
+      "file": "references/integration.md",
+      "line": 53,
+      "section": "Preflight, candidate and validation commands",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" validate --repo \"$REPO\" --state-dir \"$STATE\" --run-id candidate --owner \"$OWNER\" --checks \"$STATE/checks.json\""
+    },
+    {
+      "file": "references/integration.md",
+      "line": 54,
+      "section": "Preflight, candidate and validation commands",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" handover --repo \"$REPO\" --state-dir \"$STATE\" --run-id candidate --owner \"$OWNER\""
+    },
+    {
+      "file": "references/merge-request-review.md",
+      "line": 19,
+      "section": "Scope and context",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I\" > \"$RUN/review-mr.json\""
+    },
+    {
+      "file": "references/merge-request-review.md",
+      "line": 20,
+      "section": "Scope and context",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/versions\" --field per_page=100 --field page=1 > \"$RUN/versions.json\""
+    },
+    {
+      "file": "references/merge-request-review.md",
+      "line": 22,
+      "section": "Scope and context",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/versions/$VERSION_ID\" > \"$RUN/review-version.json\""
+    },
+    {
+      "file": "references/merge-request-review.md",
+      "line": 23,
+      "section": "Scope and context",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/diffs\" --field per_page=100 --field page=1 > \"$RUN/diffs-page-1.json\""
+    },
+    {
+      "file": "references/merge-request-review.md",
+      "line": 24,
+      "section": "Scope and context",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/discussions\" --field per_page=100 --field page=1 > \"$RUN/discussions-page-1.json\""
+    },
+    {
+      "file": "references/merge-request-review.md",
+      "line": 33,
+      "section": "Scope and context",
+      "backend": "git",
+      "example": "git -C \"$REPO\" diff --no-ext-diff --no-textconv --stat \"$BASE_OID\" \"$HEAD_OID\""
+    },
+    {
+      "file": "references/merge-request-review.md",
+      "line": 34,
+      "section": "Scope and context",
+      "backend": "git",
+      "example": "git -C \"$REPO\" diff --no-ext-diff --no-textconv \"$BASE_OID\" \"$HEAD_OID\" -- src/example.py"
+    },
+    {
+      "file": "references/merge-request-review.md",
+      "line": 35,
+      "section": "Scope and context",
+      "backend": "git",
+      "example": "git -C \"$REPO\" show \"$HEAD_OID:src/example.py\""
+    },
+    {
+      "file": "references/merge-request-review.md",
+      "line": 37,
+      "section": "Scope and context",
+      "backend": "git",
+      "example": "git -C \"$REPO\" diff --cached --no-ext-diff --no-textconv"
+    },
+    {
+      "file": "references/merge-request-review.md",
+      "line": 38,
+      "section": "Scope and context",
+      "backend": "git",
+      "example": "git -C \"$REPO\" diff --no-ext-diff --no-textconv"
+    },
+    {
+      "file": "references/merge-request-review.md",
+      "line": 39,
+      "section": "Scope and context",
+      "backend": "git",
+      "example": "git -C \"$REPO\" ls-files --others --exclude-standard -z"
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 51,
+      "section": "Read and create commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests\" --raw-field state=opened --raw-field source_branch=\"$SOURCE_BRANCH\" --raw-field target_branch=\"$TARGET_BRANCH\" --field per_page=100 --field page=1"
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 52,
+      "section": "Read and create commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I\" > \"$RUN/mr-before.json\""
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 53,
+      "section": "Read and create commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/versions\" --field per_page=100 --field page=1"
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 54,
+      "section": "Read and create commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/versions/$VERSION_ID\""
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 55,
+      "section": "Read and create commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/diffs\" --field per_page=100 --field page=1"
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 58,
+      "section": "Read and create commands",
+      "backend": "jq",
+      "example": "jq -n --arg source \"$SOURCE_BRANCH\" --arg target \"$TARGET_BRANCH\" --argjson target_id \"$P\" --arg title 'Draft: Reject expired tokens' --rawfile description \"$RUN/mr-description.md\" '{source_branch:$source,target_branch:$target,target_project_id:$target_id,title:$title,description:$description}' > \"$RUN/create-mr.json\""
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 59,
+      "section": "Read and create commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$SOURCE_P/merge_requests\" --input \"$RUN/create-mr.json\" > \"$RUN/created-mr.json\""
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 66,
+      "section": "Read and create commands",
+      "backend": "glab",
+      "example": "glab mr create --repo \"https://$H/upstream/project\" --head \"https://$H/fork/project\" --source-branch \"$SOURCE_BRANCH\" --target-branch \"$TARGET_BRANCH\" --title 'Reject expired tokens' --description-file \"$RUN/mr-description.md\" --draft --push=false --yes"
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 77,
+      "section": "Modify and state commands",
+      "backend": "jq",
+      "example": "jq -n --rawfile description \"$RUN/mr-description.md\" '{description:$description}' > \"$RUN/update-mr.json\""
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 78,
+      "section": "Modify and state commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I\" --input \"$RUN/update-mr.json\""
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 79,
+      "section": "Modify and state commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I\" --raw-field state_event=close"
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 80,
+      "section": "Modify and state commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I\" --raw-field state_event=reopen"
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 82,
+      "section": "Modify and state commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I\" --raw-field target_branch=\"$TARGET_BRANCH\""
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 84,
+      "section": "Modify and state commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I\" --raw-field title='Draft: Reject expired tokens'"
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 85,
+      "section": "Modify and state commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I\" --raw-field title='Reject expired tokens'"
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 88,
+      "section": "Modify and state commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I\" --input \"$RUN/mr-metadata.json\""
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 89,
+      "section": "Modify and state commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I\""
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 91,
+      "section": "Modify and state commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method DELETE \"projects/$P/merge_requests/$I\""
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 97,
+      "section": "Approval, rebase and integration commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/approval_rules\""
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 98,
+      "section": "Approval, rebase and integration commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/approval_state\""
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 99,
+      "section": "Approval, rebase and integration commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/approvals\""
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 100,
+      "section": "Approval, rebase and integration commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/approve\" --raw-field sha=\"$HEAD_OID\""
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 101,
+      "section": "Approval, rebase and integration commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/unapprove\""
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 102,
+      "section": "Approval, rebase and integration commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I/rebase\""
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 103,
+      "section": "Approval, rebase and integration commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I\" --field include_rebase_in_progress=true"
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 110,
+      "section": "Approval, rebase and integration commands",
+      "backend": "jq",
+      "example": "jq -n --arg sha \"$HEAD_OID\" --argjson squash \"$SQUASH\" '{sha:$sha,auto_merge:false,squash:$squash,should_remove_source_branch:false}' > \"$RUN/merge.json\""
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 111,
+      "section": "Approval, rebase and integration commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I/merge\" --input \"$RUN/merge.json\""
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 113,
+      "section": "Approval, rebase and integration commands",
+      "backend": "jq",
+      "example": "jq '.auto_merge=true' \"$RUN/merge.json\" > \"$RUN/auto-merge.json\""
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 114,
+      "section": "Approval, rebase and integration commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/merge_requests/$I/merge\" --input \"$RUN/auto-merge.json\""
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 116,
+      "section": "Approval, rebase and integration commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/cancel_merge_when_pipeline_succeeds\""
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 117,
+      "section": "Approval, rebase and integration commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I\""
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 123,
+      "section": "Approval, rebase and integration commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_trains\" --field per_page=100 --field page=1"
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 124,
+      "section": "Approval, rebase and integration commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_trains/merge_requests/$I\" --raw-field sha=\"$HEAD_OID\" --field auto_merge=false --field squash=\"$SQUASH\""
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 125,
+      "section": "Approval, rebase and integration commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_trains/merge_requests/$I\""
+    },
+    {
+      "file": "references/merge-requests.md",
+      "line": 126,
+      "section": "Approval, rebase and integration commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/cancel_merge_when_pipeline_succeeds\""
+    },
+    {
+      "file": "references/pipelines.md",
+      "line": 56,
+      "section": "Select and inspect CI",
+      "backend": "glab",
+      "example": "glab ci status --repo \"https://$H/group/project\" --branch \"$BRANCH\" --output json > \"$RUN/branch-ci.json\""
+    },
+    {
+      "file": "references/pipelines.md",
+      "line": 57,
+      "section": "Select and inspect CI",
+      "backend": "jq",
+      "example": "jq -er '.pipeline.status | select(type == \"string\" and length > 0)' \"$RUN/branch-ci.json\""
+    },
+    {
+      "file": "references/pipelines.md",
+      "line": 58,
+      "section": "Select and inspect CI",
+      "backend": "glab",
+      "example": "glab ci get --repo \"https://$H/group/project\" --merge-request \"$I\" --output json > \"$RUN/mr-ci.json\""
+    },
+    {
+      "file": "references/pipelines.md",
+      "line": 59,
+      "section": "Select and inspect CI",
+      "backend": "glab",
+      "example": "glab ci get --repo \"https://$H/group/project\" --pipeline-id \"$Q\" --output json > \"$RUN/pipeline.json\""
+    },
+    {
+      "file": "references/pipelines.md",
+      "line": 60,
+      "section": "Select and inspect CI",
+      "backend": "jq",
+      "example": "jq -er '.status | select(type == \"string\" and length > 0)' \"$RUN/pipeline.json\""
+    },
+    {
+      "file": "references/pipelines.md",
+      "line": 62,
+      "section": "Select and inspect CI",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/pipelines\" --raw-field status=failed --raw-field ref=\"$BRANCH\" --field per_page=100 --field page=1"
+    },
+    {
+      "file": "references/pipelines.md",
+      "line": 63,
+      "section": "Select and inspect CI",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/merge_requests/$I/pipelines\" --field per_page=100 --field page=1"
+    },
+    {
+      "file": "references/pipelines.md",
+      "line": 64,
+      "section": "Select and inspect CI",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/pipelines/$Q\""
+    },
+    {
+      "file": "references/pipelines.md",
+      "line": 65,
+      "section": "Select and inspect CI",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/pipelines/$Q/jobs\" --field include_retried=true --field per_page=100 --field page=1"
+    },
+    {
+      "file": "references/pipelines.md",
+      "line": 66,
+      "section": "Select and inspect CI",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/pipelines/$Q/bridges\" --field per_page=100 --field page=1"
+    },
+    {
+      "file": "references/pipelines.md",
+      "line": 67,
+      "section": "Select and inspect CI",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/jobs/$J\""
+    },
+    {
+      "file": "references/pipelines.md",
+      "line": 82,
+      "section": "Author and lint configuration",
+      "backend": "jq",
+      "example": "jq -n --rawfile content \"$REPO/.gitlab-ci.yml\" --arg ref \"$BRANCH\" '{content:$content,ref:$ref,dry_run:true,include_jobs:true}' > \"$RUN/lint.json\""
+    },
+    {
+      "file": "references/pipelines.md",
+      "line": 83,
+      "section": "Author and lint configuration",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/ci/lint\" --input \"$RUN/lint.json\" > \"$RUN/lint-result.json\""
+    },
+    {
+      "file": "references/pipelines.md",
+      "line": 84,
+      "section": "Author and lint configuration",
+      "backend": "jq",
+      "example": "jq -e '.valid == true and (.errors | length) == 0' \"$RUN/lint-result.json\""
+    },
+    {
+      "file": "references/pipelines.md",
+      "line": 95,
+      "section": "Run, retry, cancel and play",
+      "backend": "jq",
+      "example": "jq -n --arg ref \"$BRANCH\" '{ref:$ref}' > \"$RUN/run-pipeline.json\""
+    },
+    {
+      "file": "references/pipelines.md",
+      "line": 96,
+      "section": "Run, retry, cancel and play",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/pipeline\" --input \"$RUN/run-pipeline.json\""
+    },
+    {
+      "file": "references/pipelines.md",
+      "line": 97,
+      "section": "Run, retry, cancel and play",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/merge_requests/$I/pipelines\""
+    },
+    {
+      "file": "references/pipelines.md",
+      "line": 98,
+      "section": "Run, retry, cancel and play",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/pipelines/$Q/retry\""
+    },
+    {
+      "file": "references/pipelines.md",
+      "line": 99,
+      "section": "Run, retry, cancel and play",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/pipelines/$Q/cancel\""
+    },
+    {
+      "file": "references/pipelines.md",
+      "line": 100,
+      "section": "Run, retry, cancel and play",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/jobs/$J/retry\""
+    },
+    {
+      "file": "references/pipelines.md",
+      "line": 101,
+      "section": "Run, retry, cancel and play",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/jobs/$J/cancel\""
+    },
+    {
+      "file": "references/pipelines.md",
+      "line": 102,
+      "section": "Run, retry, cancel and play",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/jobs/$J/play\""
+    },
+    {
+      "file": "references/pipelines.md",
+      "line": 114,
+      "section": "Fetch logs and artifacts",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/jobs/$J/trace\" > \"$RUN/job-trace.txt\""
+    },
+    {
+      "file": "references/pipelines.md",
+      "line": 115,
+      "section": "Fetch logs and artifacts",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/jobs/$J/artifacts\" > \"$RUN/artifacts.zip\""
+    },
+    {
+      "file": "references/pipelines.md",
+      "line": 117,
+      "section": "Fetch logs and artifacts",
+      "backend": "python3",
+      "example": "python3 -m zipfile --list \"$RUN/artifacts.zip\""
+    },
+    {
+      "file": "references/recovery.md",
+      "line": 61,
+      "section": "Resume, reconcile and assess cleanup",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" resume --repo \"$REPO\" --state-dir \"$STATE\" --run-id candidate --owner \"$OWNER\" > \"$RUN/resume.json\""
+    },
+    {
+      "file": "references/recovery.md",
+      "line": 63,
+      "section": "Resume, reconcile and assess cleanup",
+      "backend": "jq",
+      "example": "GENERATION=$(jq -er '.manifest.generation' \"$RUN/resume.json\")"
+    },
+    {
+      "file": "references/recovery.md",
+      "line": 64,
+      "section": "Resume, reconcile and assess cleanup",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" reconcile --repo \"$REPO\" --state-dir \"$STATE\" --run-id candidate --owner \"$OWNER\" --expected-generation \"$GENERATION\""
+    },
+    {
+      "file": "references/recovery.md",
+      "line": 65,
+      "section": "Resume, reconcile and assess cleanup",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" cleanup --repo \"$REPO\" --state-dir \"$STATE\" --run-id candidate --owner \"$OWNER\""
+    },
+    {
+      "file": "references/recovery.md",
+      "line": 67,
+      "section": "Resume, reconcile and assess cleanup",
+      "backend": "git",
+      "example": "EXPECTED_HEAD=$(git -C \"$TREE\" rev-parse --verify HEAD)"
+    },
+    {
+      "file": "references/recovery.md",
+      "line": 68,
+      "section": "Resume, reconcile and assess cleanup",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" remove --repo \"$REPO\" --state-dir \"$STATE\" --run-id candidate --owner \"$OWNER\" --expected-head \"$EXPECTED_HEAD\""
+    },
+    {
+      "file": "references/recovery.md",
+      "line": 79,
+      "section": "Stash and owner-led removal commands",
+      "backend": "git",
+      "example": "git -C \"$TREE\" --literal-pathspecs stash push --include-untracked --message 'task-123 recovery' -- src/example.py tests/test_example.py"
+    },
+    {
+      "file": "references/recovery.md",
+      "line": 80,
+      "section": "Stash and owner-led removal commands",
+      "backend": "git",
+      "example": "STASH_OID=$(git -C \"$TREE\" rev-parse --verify refs/stash)"
+    },
+    {
+      "file": "references/recovery.md",
+      "line": 81,
+      "section": "Stash and owner-led removal commands",
+      "backend": "git",
+      "example": "git -C \"$TREE\" stash show --stat \"$STASH_OID\""
+    },
+    {
+      "file": "references/recovery.md",
+      "line": 83,
+      "section": "Stash and owner-led removal commands",
+      "backend": "git",
+      "example": "git -C \"$TREE\" stash apply --index \"$STASH_OID\""
+    },
+    {
+      "file": "references/recovery.md",
+      "line": 84,
+      "section": "Stash and owner-led removal commands",
+      "backend": "git",
+      "example": "git -C \"$TREE\" ls-files --unmerged -z"
+    },
+    {
+      "file": "references/recovery.md",
+      "line": 85,
+      "section": "Stash and owner-led removal commands",
+      "backend": "git",
+      "example": "git -C \"$TREE\" status --porcelain=v1 -z"
+    },
+    {
+      "file": "references/recovery.md",
+      "line": 87,
+      "section": "Stash and owner-led removal commands",
+      "backend": "git",
+      "example": "git -C \"$TREE\" stash list --format='%H %gd'"
+    },
+    {
+      "file": "references/recovery.md",
+      "line": 89,
+      "section": "Stash and owner-led removal commands",
+      "backend": "git",
+      "example": "git -C \"$TREE\" stash drop \"$STASH_SELECTOR\""
+    },
+    {
+      "file": "references/recovery.md",
+      "line": 97,
+      "section": "Stash and owner-led removal commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" worktree list --porcelain -z"
+    },
+    {
+      "file": "references/recovery.md",
+      "line": 98,
+      "section": "Stash and owner-led removal commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" worktree lock --reason 'Preserve task evidence' \"$TREE\""
+    },
+    {
+      "file": "references/recovery.md",
+      "line": 100,
+      "section": "Stash and owner-led removal commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" worktree unlock \"$TREE\""
+    },
+    {
+      "file": "references/recovery.md",
+      "line": 102,
+      "section": "Stash and owner-led removal commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" branch -d -- \"$BRANCH\""
+    },
+    {
+      "file": "references/recovery.md",
+      "line": 103,
+      "section": "Stash and owner-led removal commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" update-ref -d \"$RECOVERY_REF\" \"$RECOVERY_OID\""
+    },
+    {
+      "file": "references/recovery.md",
+      "line": 104,
+      "section": "Stash and owner-led removal commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" worktree prune --dry-run --verbose"
+    },
+    {
+      "file": "references/recovery.md",
+      "line": 106,
+      "section": "Stash and owner-led removal commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" worktree prune --verbose"
+    },
+    {
+      "file": "references/recovery.md",
+      "line": 107,
+      "section": "Stash and owner-led removal commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" worktree list --porcelain -z"
+    },
+    {
+      "file": "references/repository-and-git.md",
+      "line": 39,
+      "section": "Inspect, stage, commit and publish commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" status --porcelain=v1 -z"
+    },
+    {
+      "file": "references/repository-and-git.md",
+      "line": 40,
+      "section": "Inspect, stage, commit and publish commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" diff --no-ext-diff --no-textconv"
+    },
+    {
+      "file": "references/repository-and-git.md",
+      "line": 41,
+      "section": "Inspect, stage, commit and publish commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" diff --cached --no-ext-diff --no-textconv"
+    },
+    {
+      "file": "references/repository-and-git.md",
+      "line": 42,
+      "section": "Inspect, stage, commit and publish commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" diff --cached --name-only --no-renames -z"
+    },
+    {
+      "file": "references/repository-and-git.md",
+      "line": 43,
+      "section": "Inspect, stage, commit and publish commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" ls-files -v -z"
+    },
+    {
+      "file": "references/repository-and-git.md",
+      "line": 44,
+      "section": "Inspect, stage, commit and publish commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" ls-files --others --ignored --exclude-standard -z"
+    },
+    {
+      "file": "references/repository-and-git.md",
+      "line": 45,
+      "section": "Inspect, stage, commit and publish commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" --literal-pathspecs add -- src/example.py tests/test_example.py"
+    },
+    {
+      "file": "references/repository-and-git.md",
+      "line": 46,
+      "section": "Inspect, stage, commit and publish commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" diff --cached --check"
+    },
+    {
+      "file": "references/repository-and-git.md",
+      "line": 47,
+      "section": "Inspect, stage, commit and publish commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" commit --file \"$RUN/commit.txt\""
+    },
+    {
+      "file": "references/repository-and-git.md",
+      "line": 48,
+      "section": "Inspect, stage, commit and publish commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" show --format=fuller --stat HEAD"
+    },
+    {
+      "file": "references/repository-and-git.md",
+      "line": 58,
+      "section": "Inspect, stage, commit and publish commands",
+      "backend": "git",
+      "example": "LOCAL_OID=$(git -C \"$REPO\" rev-parse --verify HEAD)"
+    },
+    {
+      "file": "references/repository-and-git.md",
+      "line": 59,
+      "section": "Inspect, stage, commit and publish commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" ls-remote --heads \"$REMOTE\" \"refs/heads/$BRANCH\""
+    },
+    {
+      "file": "references/repository-and-git.md",
+      "line": 61,
+      "section": "Inspect, stage, commit and publish commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" fetch --no-tags \"$REMOTE\" \"refs/heads/$BRANCH:refs/remotes/review/change\""
+    },
+    {
+      "file": "references/repository-and-git.md",
+      "line": 62,
+      "section": "Inspect, stage, commit and publish commands",
+      "backend": "git",
+      "example": "REMOTE_OID=$(git -C \"$REPO\" rev-parse --verify refs/remotes/review/change)"
+    },
+    {
+      "file": "references/repository-and-git.md",
+      "line": 63,
+      "section": "Inspect, stage, commit and publish commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" merge-base --is-ancestor \"$REMOTE_OID\" \"$LOCAL_OID\""
+    },
+    {
+      "file": "references/repository-and-git.md",
+      "line": 64,
+      "section": "Inspect, stage, commit and publish commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" -c push.followTags=false push --no-follow-tags \"$REMOTE\" \"$LOCAL_OID:refs/heads/$BRANCH\""
+    },
+    {
+      "file": "references/repository-and-git.md",
+      "line": 65,
+      "section": "Inspect, stage, commit and publish commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" ls-remote --heads \"$REMOTE\" \"refs/heads/$BRANCH\""
+    },
+    {
+      "file": "references/repository-and-git.md",
+      "line": 72,
+      "section": "Inspect, stage, commit and publish commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" -c push.followTags=false push --no-follow-tags --force-with-lease=\"refs/heads/$BRANCH:$REMOTE_OID\" \"$REMOTE\" \"$LOCAL_OID:refs/heads/$BRANCH\""
+    },
+    {
+      "file": "references/repository-and-git.md",
+      "line": 74,
+      "section": "Inspect, stage, commit and publish commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" -c push.followTags=false push --no-follow-tags --force-with-lease=\"refs/heads/$BRANCH:\" \"$REMOTE\" \"$LOCAL_OID:refs/heads/$BRANCH\""
+    },
+    {
+      "file": "references/repository-and-git.md",
+      "line": 76,
+      "section": "Inspect, stage, commit and publish commands",
+      "backend": "git",
+      "example": "git -C \"$REPO\" push --force-with-lease=\"refs/heads/$BRANCH:$REMOTE_OID\" \"$REMOTE\" \":refs/heads/$BRANCH\""
+    },
+    {
+      "file": "references/search.md",
+      "line": 25,
+      "section": "Commands for each scope",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET search --raw-field scope=projects --raw-field search=\"$QUERY\" --field per_page=20 --field page=1"
+    },
+    {
+      "file": "references/search.md",
+      "line": 26,
+      "section": "Commands for each scope",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"groups/$G/search\" --raw-field scope=merge_requests --raw-field search=\"$QUERY\" --field per_page=20 --field page=1"
+    },
+    {
+      "file": "references/search.md",
+      "line": 27,
+      "section": "Commands for each scope",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/search\" --raw-field scope=issues --raw-field search=\"$QUERY\" --raw-field state=opened --field per_page=20 --field page=1"
+    },
+    {
+      "file": "references/search.md",
+      "line": 29,
+      "section": "Commands for each scope",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/search\" --raw-field scope=blobs --raw-field search=handleAuth --raw-field ref=\"$BRANCH\" --field per_page=20 --field page=1"
+    },
+    {
+      "file": "references/search.md",
+      "line": 30,
+      "section": "Commands for each scope",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/search\" --raw-field scope=commits --raw-field search=\"$QUERY\" --raw-field ref=\"$BRANCH\" --field per_page=20 --field page=1"
+    },
+    {
+      "file": "references/search.md",
+      "line": 31,
+      "section": "Commands for each scope",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/search\" --raw-field scope=wiki_blobs --raw-field search=setup --field per_page=20 --field page=1"
+    },
+    {
+      "file": "references/search.md",
+      "line": 32,
+      "section": "Commands for each scope",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/search\" --raw-field scope=notes --raw-field search=\"$QUERY\" --field per_page=20 --field page=1"
+    },
+    {
+      "file": "references/search.md",
+      "line": 35,
+      "section": "Commands for each scope",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/search\" --raw-field scope=\"$SCOPE\" --raw-field search=\"$QUERY\" --field per_page=20 --field page=1 > \"$RUN/search-page.json\""
+    },
+    {
+      "file": "references/search.md",
+      "line": 45,
+      "section": "Read results and act",
+      "backend": "jq",
+      "example": "jq -e 'type == \"array\"' \"$RUN/search-page.json\""
+    },
+    {
+      "file": "references/search.md",
+      "line": 46,
+      "section": "Read results and act",
+      "backend": "jq",
+      "example": "jq '[.[] | {id,iid,project_id,title,path,ref,startline,web_url}]' \"$RUN/search-page.json\""
+    },
+    {
+      "file": "references/search.md",
+      "line": 48,
+      "section": "Read results and act",
+      "backend": "python3",
+      "example": "ENCODED_PATH=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1],safe=\"\"))' 'group/subgroup/project')"
+    },
+    {
+      "file": "references/search.md",
+      "line": 49,
+      "section": "Read results and act",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$ENCODED_PATH\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 27,
+      "section": "Issue REST commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/issues\" --raw-field state=opened --raw-field search=authentication --field per_page=100 --field page=1"
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 28,
+      "section": "Issue REST commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/issues/$ISSUE_IID\" > \"$RUN/issue-before.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 29,
+      "section": "Issue REST commands",
+      "backend": "jq",
+      "example": "jq -n --arg title 'Reject expired password reset tokens' --rawfile description \"$RUN/body.md\" '{title:$title,description:$description}' > \"$RUN/create-issue.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 30,
+      "section": "Issue REST commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/issues\" --input \"$RUN/create-issue.json\" > \"$RUN/created-issue.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 32,
+      "section": "Issue REST commands",
+      "backend": "jq",
+      "example": "jq -n --rawfile description \"$RUN/body.md\" '{description:$description}' > \"$RUN/update-issue.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 33,
+      "section": "Issue REST commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/issues/$ISSUE_IID\" --input \"$RUN/update-issue.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 36,
+      "section": "Issue REST commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/issues/$ISSUE_IID\" --input \"$RUN/issue-metadata.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 37,
+      "section": "Issue REST commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/issues/$ISSUE_IID\" --raw-field state_event=close"
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 38,
+      "section": "Issue REST commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/issues/$ISSUE_IID\" --raw-field state_event=reopen"
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 39,
+      "section": "Issue REST commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/issues/$ISSUE_IID\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 40,
+      "section": "Issue REST commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method DELETE \"projects/$P/issues/$ISSUE_IID\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 49,
+      "section": "Issue REST commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method GET \"projects/$P/issues/$ISSUE_IID/notes\" --field per_page=100 --field page=1"
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 50,
+      "section": "Issue REST commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST \"projects/$P/issues/$ISSUE_IID/notes\" --input \"$RUN/body.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 51,
+      "section": "Issue REST commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method PUT \"projects/$P/issues/$ISSUE_IID/notes/$N\" --input \"$RUN/body.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 52,
+      "section": "Issue REST commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method DELETE \"projects/$P/issues/$ISSUE_IID/notes/$N\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 63,
+      "section": "Work-item and epic GraphQL commands",
+      "backend": "jq",
+      "example": "jq -n --rawfile query \"$SKILL/assets/graphql/work-item-types.graphql\" --arg path \"$NS\" '{query:$query,variables:{path:$path}}' > \"$RUN/types-request.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 64,
+      "section": "Work-item and epic GraphQL commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST graphql --input \"$RUN/types-request.json\" > \"$RUN/types.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 65,
+      "section": "Work-item and epic GraphQL commands",
+      "backend": "jq",
+      "example": "jq -e '(.errors // [] | length) == 0 and .data.namespace != null' \"$RUN/types.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 66,
+      "section": "Work-item and epic GraphQL commands",
+      "backend": "jq",
+      "example": "jq '.data.namespace.workItemTypes' \"$RUN/types.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 72,
+      "section": "Work-item and epic GraphQL commands",
+      "backend": "jq",
+      "example": "CURSOR=$(jq -er '.data.namespace.workItemTypes.pageInfo.endCursor | select(type == \"string\" and length > 0)' \"$RUN/types.json\")"
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 73,
+      "section": "Work-item and epic GraphQL commands",
+      "backend": "jq",
+      "example": "jq --arg cursor \"$CURSOR\" '.variables.after=$cursor' \"$RUN/types-request.json\" > \"$RUN/types-next-request.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 74,
+      "section": "Work-item and epic GraphQL commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST graphql --input \"$RUN/types-next-request.json\" > \"$RUN/types-next.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 81,
+      "section": "Work-item and epic GraphQL commands",
+      "backend": "jq",
+      "example": "jq '.data.namespace.workItemTypes.nodes' \"$RUN/types.json\" > \"$RUN/types-all.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 83,
+      "section": "Work-item and epic GraphQL commands",
+      "backend": "jq",
+      "example": "jq -s '[.[].data.namespace.workItemTypes.nodes[]]' \"$RUN/types.json\" \"$RUN/types-next.json\" > \"$RUN/types-all.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 85,
+      "section": "Work-item and epic GraphQL commands",
+      "backend": "jq",
+      "example": "TYPE_ID=$(jq -er '[.[] | select(.name == \"Epic\")] | if length == 1 then .[0].id else error(\"ambiguous or unavailable type\") end' \"$RUN/types-all.json\")"
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 86,
+      "section": "Work-item and epic GraphQL commands",
+      "backend": "jq",
+      "example": "jq -n --rawfile query \"$SKILL/assets/graphql/work-item-read.graphql\" --arg path \"$NS\" --arg iid \"$ITEM_IID\" '{query:$query,variables:{path:$path,iid:$iid}}' > \"$RUN/read-item.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 87,
+      "section": "Work-item and epic GraphQL commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST graphql --input \"$RUN/read-item.json\" > \"$RUN/item-before.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 88,
+      "section": "Work-item and epic GraphQL commands",
+      "backend": "jq",
+      "example": "jq -e '(.errors // [] | length) == 0 and .data.namespace.workItem != null' \"$RUN/item-before.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 89,
+      "section": "Work-item and epic GraphQL commands",
+      "backend": "jq",
+      "example": "jq -e --arg path \"$NS\" --arg type \"$TYPE_ID\" '(.errors // [] | length) == 0 and .data.namespace.fullPath == $path and .data.namespace.workItem != null and .data.namespace.workItem.workItemType.id == $type' \"$RUN/item-before.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 90,
+      "section": "Work-item and epic GraphQL commands",
+      "backend": "jq",
+      "example": "ITEM_GID=$(jq -er '.data.namespace.workItem.id' \"$RUN/item-before.json\")"
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 101,
+      "section": "Work-item and epic GraphQL commands",
+      "backend": "jq",
+      "example": "jq -n --rawfile query \"$SKILL/assets/graphql/work-item-create.graphql\" --arg path \"$NS\" --arg type \"$TYPE_ID\" --arg title 'Harden password reset' --rawfile description \"$RUN/body.md\" '{query:$query,variables:{input:{namespacePath:$path,workItemTypeId:$type,title:$title,descriptionWidget:{description:$description}}}}' > \"$RUN/create-item.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 102,
+      "section": "Work-item and epic GraphQL commands",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST graphql --input \"$RUN/create-item.json\" > \"$RUN/create-item-result.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 103,
+      "section": "Work-item and epic GraphQL commands",
+      "backend": "jq",
+      "example": "jq -e '(.errors // [] | length) == 0 and .data.workItemCreate != null and (.data.workItemCreate.errors | type == \"array\" and length == 0) and .data.workItemCreate.workItem != null' \"$RUN/create-item-result.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 113,
+      "section": "Optional fields and state changes",
+      "backend": "jq",
+      "example": "jq -n --rawfile query \"$SKILL/assets/graphql/work-item-update.graphql\" --arg id \"$ITEM_GID\" --arg title 'Harden password reset validation' --rawfile description \"$RUN/body.md\" '{query:$query,variables:{input:{id:$id,title:$title,descriptionWidget:{description:$description}}}}' > \"$RUN/update-item.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 114,
+      "section": "Optional fields and state changes",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST graphql --input \"$RUN/update-item.json\" > \"$RUN/update-item-result.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 116,
+      "section": "Optional fields and state changes",
+      "backend": "jq",
+      "example": "jq -n --rawfile query \"$SKILL/assets/graphql/work-item-update.graphql\" --arg id \"$ITEM_GID\" '{query:$query,variables:{input:{id:$id,stateEvent:\"CLOSE\"}}}' > \"$RUN/close-item.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 117,
+      "section": "Optional fields and state changes",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST graphql --input \"$RUN/close-item.json\" > \"$RUN/close-item-result.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 118,
+      "section": "Optional fields and state changes",
+      "backend": "jq",
+      "example": "jq '.variables.input.stateEvent=\"REOPEN\"' \"$RUN/close-item.json\" > \"$RUN/reopen-item.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 119,
+      "section": "Optional fields and state changes",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST graphql --input \"$RUN/reopen-item.json\" > \"$RUN/reopen-item-result.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 121,
+      "section": "Optional fields and state changes",
+      "backend": "jq",
+      "example": "jq -n --rawfile query \"$SKILL/assets/graphql/work-item-delete.graphql\" --arg id \"$ITEM_GID\" '{query:$query,variables:{input:{id:$id}}}' > \"$RUN/delete-item.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 122,
+      "section": "Optional fields and state changes",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST graphql --input \"$RUN/delete-item.json\" > \"$RUN/delete-item-result.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 130,
+      "section": "Optional fields and state changes",
+      "backend": "jq",
+      "example": "jq -n --rawfile query \"$SKILL/assets/graphql/schema-input.graphql\" --arg name \"$INPUT_TYPE\" '{query:$query,variables:{name:$name}}' > \"$RUN/schema-request.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 131,
+      "section": "Optional fields and state changes",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST graphql --input \"$RUN/schema-request.json\" > \"$RUN/schema-result.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 132,
+      "section": "Optional fields and state changes",
+      "backend": "jq",
+      "example": "jq -e '(.errors // [] | length) == 0 and .data.__type != null' \"$RUN/schema-result.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 133,
+      "section": "Optional fields and state changes",
+      "backend": "jq",
+      "example": "jq '.data.__type' \"$RUN/schema-result.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 136,
+      "section": "Optional fields and state changes",
+      "backend": "jq",
+      "example": "jq -n --arg id \"$ITEM_GID\" '{id:$id,confidential:true}' > \"$RUN/item-delta.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 137,
+      "section": "Optional fields and state changes",
+      "backend": "jq",
+      "example": "jq -n --rawfile query \"$SKILL/assets/graphql/work-item-update.graphql\" --slurpfile input \"$RUN/item-delta.json\" '{query:$query,variables:{input:$input[0]}}' > \"$RUN/item-metadata.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 138,
+      "section": "Optional fields and state changes",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST graphql --input \"$RUN/item-metadata.json\" > \"$RUN/item-metadata-result.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 163,
+      "section": "Response checks and recovery",
+      "backend": "jq",
+      "example": "jq -e '(.errors // [] | length) == 0 and .data.workItemUpdate != null and (.data.workItemUpdate.errors | type == \"array\" and length == 0) and .data.workItemUpdate.workItem != null' \"$RUN/update-item-result.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 164,
+      "section": "Response checks and recovery",
+      "backend": "jq",
+      "example": "jq -e '(.errors // [] | length) == 0 and .data.workItemDelete != null and (.data.workItemDelete.errors | type == \"array\" and length == 0)' \"$RUN/delete-item-result.json\""
+    },
+    {
+      "file": "references/work-items.md",
+      "line": 166,
+      "section": "Response checks and recovery",
+      "backend": "glab",
+      "example": "glab api --hostname \"$H\" --method POST graphql --input \"$RUN/read-item.json\" > \"$RUN/item-after.json\""
+    },
+    {
+      "file": "references/worktree-lifecycle.md",
+      "line": 134,
+      "section": "Command examples",
+      "backend": "git",
+      "example": "BASE_OID=$(git -C \"$REPO\" rev-parse --verify --end-of-options 'refs/heads/main^{commit}')"
+    },
+    {
+      "file": "references/worktree-lifecycle.md",
+      "line": 135,
+      "section": "Command examples",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" inspect --repo \"$REPO\""
+    },
+    {
+      "file": "references/worktree-lifecycle.md",
+      "line": 136,
+      "section": "Command examples",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" create --repo \"$REPO\" --state-dir \"$STATE\" --run-id worker --owner \"$OWNER\" --task-id change --branch agent/change --path \"$TREE\" --base-oid \"$BASE_OID\" --target-ref refs/heads/main"
+    },
+    {
+      "file": "references/worktree-lifecycle.md",
+      "line": 137,
+      "section": "Command examples",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" checkpoint --repo \"$REPO\" --state-dir \"$STATE\" --run-id worker --owner \"$OWNER\""
+    },
+    {
+      "file": "references/worktree-lifecycle.md",
+      "line": 143,
+      "section": "Command examples",
+      "backend": "git",
+      "example": "EXPECTED_HEAD=$(git -C \"$TREE\" rev-parse --verify HEAD)"
+    },
+    {
+      "file": "references/worktree-lifecycle.md",
+      "line": 144,
+      "section": "Command examples",
+      "backend": "git",
+      "example": "INCOMING_OID=$(git -C \"$REPO\" rev-parse --verify --end-of-options 'refs/heads/main^{commit}')"
+    },
+    {
+      "file": "references/worktree-lifecycle.md",
+      "line": 145,
+      "section": "Command examples",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" sync --repo \"$REPO\" --state-dir \"$STATE\" --run-id worker --owner \"$OWNER\" --target-oid \"$INCOMING_OID\" --expected-head \"$EXPECTED_HEAD\""
+    },
+    {
+      "file": "references/worktree-lifecycle.md",
+      "line": 147,
+      "section": "Command examples",
+      "backend": "python3",
+      "example": "python3 \"$SKILL/scripts/worktrees.py\" finish-merge --repo \"$REPO\" --state-dir \"$STATE\" --run-id worker --owner \"$OWNER\" --message 'Merge reviewed target changes'"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "targets": [
+    {
+      "host": "gitlab.example.org",
+      "project_id": 123,
+      "project_path": "group/subgroup/repository"
+    }
+  ],
+  "timeout_seconds": 30,
+  "max_output_bytes": 65536,
+  "max_pages": 20,
+  "max_items": 2000
+}

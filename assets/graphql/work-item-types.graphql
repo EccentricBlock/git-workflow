@@ -1,0 +1,9 @@
+query WorkItemTypes($path: ID!, $after: String) {
+  namespace(fullPath: $path) {
+    id fullPath
+    workItemTypes(first: 100, after: $after) {
+      nodes { id name }
+      pageInfo { hasNextPage endCursor }
+    }
+  }
+}

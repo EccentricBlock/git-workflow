@@ -1,0 +1,3 @@
+mutation WorkItemDelete($input: WorkItemDeleteInput!) {
+  workItemDelete(input: $input) { errors }
+}
