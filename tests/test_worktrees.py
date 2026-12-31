@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-import gitlab_guard as g  # noqa: E402
+import core as g  # noqa: E402
 import worktrees as w  # noqa: E402
 
 
@@ -237,7 +237,7 @@ class Lifecycle(Repositories):
     def test_recovery_ref_collision_never_overwritten(self):
         self.create()
         m = self.store.load("worker", "owner")
-        ref = f"refs/gitlab-workflows/recovery/worker/{m['generation'] + 1}"
+        ref = f"refs/git-workflows/recovery/worker/{m['generation'] + 1}"
         self.git("update-ref", ref, self.base_oid)
         with self.assertRaises(g.GuardError):
             self.store.checkpoint("worker", "owner")
@@ -594,7 +594,7 @@ class Safety(Repositories):
     def test_lock_file_not_unlinked(self):
         with w.lock(self.store.common, "example"):
             pass
-        directory = self.store.common / "gitlab-workflows-locks"
+        directory = self.store.common / "git-workflows-locks"
         before = {p.name: p.stat().st_ino for p in directory.iterdir()}
         with w.lock(self.store.common, "example"):
             pass

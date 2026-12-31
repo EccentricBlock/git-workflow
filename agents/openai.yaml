@@ -1,7 +1,7 @@
 interface:
-  display_name: "GitLab and Git Worktrees"
-  short_description: "Manage GitLab work, reviews, CI and Git worktrees"
-  default_prompt: "Use $gitlab-workflows to manage Git changes, merge requests, reviews, CI and issue or work-item workflows with verified targets and outcomes."
+  display_name: "Git, GitHub and GitLab"
+  short_description: "Manage Git worktrees, reviews, CI and issues with gh or glab"
+  default_prompt: "Use $git-workflows to manage Git changes, pull or merge requests, reviews, CI and issue workflows with verified targets and outcomes."
   icon_small: "assets/icon.svg"
   icon_large: "assets/icon.svg"
 policy:

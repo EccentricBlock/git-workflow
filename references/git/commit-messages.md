@@ -3,10 +3,10 @@
 ## Choose the convention
 
 - Read repository instructions, contribution guidance and commit-lint configuration. Inspect recent subjects as evidence, not as authority to copy mistakes.
-- Follow the project's format, signing and trailer rules. Conventional Commits are a project choice, not a GitLab-wide requirement.
+- Follow the project's format, signing and trailer rules. Conventional Commits are a project choice, not a requirement of GitHub or GitLab.
 - Default when no policy exists: imperative subject, capitalized first word, no trailing period, at most 72 characters. Wrap body prose at 72; keep indivisible URLs/code intact.
 - Separate subject and body with a blank line. Explain the problem, reason for the change, relevant effects and limits. Omit a body for a self-explanatory trivial change.
-- Include verified issue/MR URLs when useful. Closing keywords cause workflow changes; use them only when the task should close that issue. Never invent references, signoffs or attribution.
+- Include verified issue, pull request or merge request URLs when useful. Closing keywords cause workflow changes; use them only when the task should close that issue. Never invent references, signoffs or attribution.
 
 ```bash
 git -C "$REPO" log -20 --format='%h %s'

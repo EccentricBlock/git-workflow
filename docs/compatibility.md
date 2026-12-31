@@ -2,18 +2,25 @@
 
 | Component | Evidence or requirement |
 | --- | --- |
-| Runtime | Linux, Python >=3.12; standard-library helpers |
-| Remote examples | glab and jq; explicit host/method/JSON bodies; CLI flags may vary by installed release |
-| Local test tools | Python 3.12.14, Git 2.51.1, jq 1.7 |
+| Runtime | Linux, Python >=3.12; standard library only |
+| Tested tools | Python 3.14.4, Git 2.53.0, jq 1.8.1, gh 2.108.0, glab 1.141.0 |
+| Forges | github.com and gitlab.com checked live; Enterprise Server and self-managed GitLab not run |
 | Git repositories | Full SHA-1/SHA-256; owned trees and supported layout only |
-| Coordination | Trusted single host/local filesystem; cooperative flock |
-| GLQL | Read API feature required; embedded view availability alone is insufficient |
-| WorkItem GraphQL | Namespace type discovery; schema/widget/edition checks; experimental interfaces may change |
-| Harness | Relative runtime resources, Bash examples and optional UI metadata; general discovery not certified |
+| Coordination | Trusted single host and local filesystem; cooperative flock |
+| Harness | Relative runtime resources, Bash examples, optional UI metadata; general discovery not certified |
 
-- Local worktrees need no GitLab account, glab or jq. Remote example dependency checks require glab/jq.
-- Helpers reject bare/unborn/submodule/sparse/shallow/partial/LFS and hidden-index mutation. An installed LFS driver alone does not imply an LFS repository.
-- Automatic adoption, setup, rewrite, deletion, target promotion and distributed coordination remain excluded helper modes; manual procedures have their own scope.
-- v1.3 forces GLAB_NO_PROMPT=1. Old passing evidence without that effective variable becomes stale; rerun required checks. Do not edit old hashes/timestamps.
-- Official documentation may describe newer server/CLI capabilities than a deployment. If a documented command fails because of version/schema support, use the supplied API alternative or report the unsupported operation.
-- No live GitLab/glab or Windows/macOS deployment was tested. Follow live-validation.md before relying on remote mutations in production.
+## Known server differences
+
+| Behaviour | Note |
+| --- | --- |
+| Enterprise Server sub-issues, parent, issue types, fork-run approval | Absent from the published REST descriptions for 3.19 and 3.23 |
+| gitlab.com `__type` query | Returns the whole schema (about 10 MB) |
+| GitHub rulesets and required checks | Availability depends on plan and visibility; unreadable settings report `required: null` |
+| GitLab GLQL and work item GraphQL | Depend on version and edition; probe first |
+| `gh api` on logs and archives | Recent releases need `--allow-escape-sequences` |
+
+- Local worktrees need no account, gh, glab or jq.
+- Self-managed hosts are detected from a stored CLI login. A login held only in an environment variable needs a declared policy target.
+- SSH aliases, instance subpaths, IPv6 literals and hosts with a port are rejected rather than guessed; neither CLI accepts `host:port`. GHE.com SSH users other than `git` are not supported.
+- Helpers reject bare, unborn, submodule, sparse, shallow, partial, LFS and hidden-index mutation.
+- Worktree state created by the 1.x GitLab-only skill is not read by 2.0.

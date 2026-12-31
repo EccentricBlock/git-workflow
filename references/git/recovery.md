@@ -26,7 +26,7 @@
 | Pending remove; tree intact, clean and at recorded pre-OID | reconcile records `reconciled_no_removal` (retained); a later explicit remove may run |
 | Pending or recorded remove with only directory or only registration left | Retain (`removal_partial`/`workspace_reappeared`); owner-led diagnosis, no prune |
 | Partial creation, missing/unmounted tree or unprovable outcome | Retain; owner-led diagnosis, no automatic repair/prune |
-| Timed-out remote write | Use GitLab action reconciliation; never infer failure from one absent read |
+| Timed-out remote write | Use the forge action reconciliation in ../shared/reliability-and-security.md; never infer failure from one absent read |
 
 - Git worktree lock protects registration, not editing. Never unlink Git lock files based on guessed age/PID. Helper flock covers cooperating calls on one host only. Manual rebase/cherry-pick and stash recovery remain separate procedures.
 - Do not edit journal states/timestamps to manufacture a pass or adopt someone else's tree.

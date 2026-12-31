@@ -30,8 +30,8 @@
 
 ## Synchronization boundary
 
-- Use lifecycle/conflict/recovery references for owned merges and deliberate manual rebase/cherry-pick/stash. Preserve uncommitted data before synchronization; never stash a peer's work. Server MR rebase rewrites the remote without updating local worktrees: poll finitely, fetch/reconcile, then refresh review and CI evidence.
-- Local validated candidates pass to the MR flow; no helper promotes a target ref.
+- Use lifecycle/conflict/recovery references for owned merges and deliberate manual rebase/cherry-pick/stash. Preserve uncommitted data before synchronization; never stash a peer's work. A server-side rebase (GitLab MR rebase, GitHub update-branch) rewrites the remote without updating local worktrees: poll finitely, fetch/reconcile, then refresh review and CI evidence.
+- Local validated candidates pass to the change-request flow; no helper promotes a target ref.
 
 ## Inspect, stage, commit and publish commands
 

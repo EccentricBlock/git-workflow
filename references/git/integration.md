@@ -1,4 +1,4 @@
-# Combined candidate and GitLab handover
+# Combined candidate and forge handover
 
 ## Construct the intended result
 
@@ -16,22 +16,22 @@
 
 - Choose checks from affected behavior and repository policy: build/type/unit, integration/contract, security and migrations as relevant. Both branches passing alone does not establish combined correctness. Missing/skipped requirements cannot be replaced by a trivial passing command. Setup and baseline are separate steps.
 
-- validate binds frozen refs/OIDs, candidate commit/tree, plan bytes, effective child environment (without the GitLab tokens the runner withholds from checks), Git config and runtime versions. It checks before/after every command; tracked/untracked/ignored output or changed inputs fails and preserves files. Keep outputs outside the candidate.
+- validate binds frozen refs/OIDs, candidate commit/tree, plan bytes, effective child environment (without the forge tokens the runner withholds from checks), Git config and runtime versions. It checks before/after every command; tracked/untracked/ignored output or changed inputs fails and preserves files. Keep outputs outside the candidate.
 - Mutable tool binaries, services and coverage adequacy need project-specific evidence; these hashes do not attest an execution image.
 
 - handover rechecks passing evidence under a cooperative target lock, then returns exact identities and publication not_requested. Old evidence must match the current effective environment; rerun validation after upgrading. Neither handover nor lock release promotes/publishes a ref.
 
 ## Cross the remote boundary
 
-- Use GitLab environment, Git push, MR and CI references. Choose the worker or candidate as MR source deliberately; they have different history/identities. Bind local evidence to the actual server source/target and merge strategy.
-- A source pipeline alone is insufficient; establish merged-result/train provenance and every required job. Unknown deployment features remain unknown.
+- Use the detected forge's environment, change-request and CI references with the Git push reference. Choose the worker or candidate as the change-request source deliberately; they have different history/identities. Bind local evidence to the actual server source/target and merge strategy.
+- Source-branch CI alone is insufficient; establish merged-result, train or merge-queue provenance and every required check. Unknown deployment features remain unknown.
 
-- Use the configured integration authority/merge train where applicable. Otherwise, coordinate publication, refresh source/target and rebuild/retest on movement. Source-SHA pinning does not freeze a target; local flock cannot serialize other hosts/API calls. Record submitted separately from verified integrated, with actual merge/squash commit.
+- Use the configured integration authority, merge queue or merge train where applicable. Otherwise, coordinate publication, refresh source/target and rebuild/retest on movement. Source-SHA pinning does not freeze a target; local flock cannot serialize other hosts/API calls. Record submitted separately from verified integrated, with actual merge/squash commit.
 - Never update-ref a checked-out target behind its index/files.
 
 ## Preflight, candidate and validation commands
 
-- Set `STATE` and `OWNER` as in lifecycle.md; keep the state directory outside all registered trees.
+- Set `STATE` and `OWNER` as in worktree-lifecycle.md; keep the state directory outside all registered trees.
 - Preflight writes Git objects but neither a branch nor a checkout. Candidate preparation performs a local merge; no source/target branch promotion occurs.
 
 ```bash
@@ -55,5 +55,5 @@ python3 "$SKILL/scripts/worktrees.py" handover --repo "$REPO" --state-dir "$STAT
 ```
 
 - Adapt the test command to the repository. This sample does not establish coverage.
-- The runner forces `GLAB_NO_PROMPT=1`; v1.2 evidence without that normalized variable becomes stale and must be regenerated. Preserve contract 2 evidence rather than editing its digest.
-- Report the exact candidate SHA/tree, checks and `publication_status:not_requested`; continue with the authorized GitLab flow if publication is requested.
+- The runner forces noninteractive `gh` and `glab` variables. Evidence from a different effective environment is stale and must be regenerated, never edited.
+- Report the exact candidate SHA/tree, checks and `publication_status:not_requested`; continue with the authorized change-request flow if publication is requested.

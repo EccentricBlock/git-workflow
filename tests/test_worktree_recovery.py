@@ -859,14 +859,20 @@ class Inventory(Repositories):
 
 class EnvironmentDigest(Repositories):
     def test_validation_digest_excludes_tokens_the_checks_never_receive(self):
-        # O1: `run` strips GitLab tokens from non-glab children; the digest must match.
+        # O1: `run` strips forge tokens from check processes; the digest must match.
         self.topic_commit()
         self.candidate()
         self.finish()
         plan = self.checks()
         m = self.store.load("candidate", "owner")
         without = self.store.fingerprint(m, plan)["environment_digest"]
-        tokens = {"GITLAB_TOKEN": "a", "GITLAB_ACCESS_TOKEN": "b", "OAUTH_TOKEN": "c"}
+        tokens = {
+            "GITLAB_TOKEN": "a",
+            "GITLAB_ACCESS_TOKEN": "b",
+            "OAUTH_TOKEN": "c",
+            "GH_TOKEN": "d",
+            "GH_ENTERPRISE_TOKEN": "e",
+        }
         with patch.dict(os.environ, tokens):
             within = self.store.fingerprint(m, plan)["environment_digest"]
         self.assertEqual(within, without)

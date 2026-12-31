@@ -5,10 +5,14 @@ import os
 import subprocess
 import sys
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
-import test_guard as tg
-from test_guard import POLICY, ROOT, A, B
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import forge
+import reader as reading
+import test_gitlab as tg
+from test_gitlab import POLICY, ROOT, A, B, collect, position
 from test_worktrees import Repositories, g, w
 
 
@@ -301,14 +305,14 @@ class WorktreeReview(Repositories):
             self.store.handover("candidate", "owner")
 
 
-class GitLabReview(unittest.TestCase):
+class ForgeReview(unittest.TestCase):
     def test_preflight_rejects_redirect_before_any_command(self):
         with (
             patch.dict(os.environ, {"GIT_INDEX_FILE": "/foreign"}),
-            patch.object(g, "run") as runner,
+            patch.object(forge, "run") as runner,
         ):
             with self.assertRaisesRegex(g.GuardError, "git_environment_override"):
-                g.preflight(POLICY, "gitlab.example.org", 123, str(ROOT))
+                forge.preflight(POLICY, "gitlab.example.org", 123, str(ROOT))
             runner.assert_not_called()
 
     def test_zero_remote_ports_rejected(self):
@@ -324,7 +328,7 @@ class GitLabReview(unittest.TestCase):
             "diff": "@@ -1 +1 @@\n-old\n+new\n\\ No newline at end of file malformed\n",
         }
         with self.assertRaisesRegex(g.GuardError, "invalid_diff_line"):
-            g.inline_position(refs, A, diff, "new", 1)
+            position(refs, A, diff, "new", 1)
 
     def test_mr_lifecycle_change_during_read_blocks(self):
         table, calls, original = tg.MRTests().responses()
@@ -336,17 +340,17 @@ class GitLabReview(unittest.TestCase):
             return result
 
         with (
-            patch.object(g.Reader, "get", changed),
-            self.assertRaisesRegex(g.GuardError, "mr_changed_during_read"),
+            patch.object(reading.Reader, "get", changed),
+            self.assertRaisesRegex(g.GuardError, "change_changed_during_read"),
         ):
-            g.collect_mr(POLICY, "gitlab.example.org", 123, 42, str(ROOT))
+            collect()
 
     def test_diff_refs_are_normalized_not_arbitrary_data(self):
         table, _, get = tg.MRTests().responses()
         table["projects/123/merge_requests/42"]["diff_refs"]["private_token"] = "SECRET_FIXTURE"
-        with patch.object(g.Reader, "get", get):
-            r = g.collect_mr(POLICY, "gitlab.example.org", 123, 42, str(ROOT))
-        self.assertEqual(set(r["diff_refs"]), {"base_sha", "start_sha", "head_sha"})
+        with patch.object(reading.Reader, "get", get):
+            r = collect()
+        self.assertEqual(set(r["native"]["diff_refs"]), {"base_sha", "start_sha", "head_sha"})
         self.assertNotIn("SECRET_FIXTURE", json.dumps(r))
 
     def test_inline_payload_line_separators_are_not_diff_newlines(self):
@@ -358,13 +362,13 @@ class GitLabReview(unittest.TestCase):
                 "diff": "@@ -1 +1 @@\n-old\n+new" + char + "embedded\n",
             }
             with self.subTest(char=repr(char)):
-                self.assertEqual(g.inline_position(refs, A, diff, "new", 1)["new_line"], 1)
+                self.assertEqual(position(refs, A, diff, "new", 1)["new_line"], 1)
 
     def test_missing_job_status_is_not_complete_evidence(self):
         table, _, get = tg.MRTests().responses()
         del table["projects/456/pipelines/90/jobs"][0]["status"]
-        with patch.object(g.Reader, "get", get), self.assertRaises(g.GuardError):
-            g.collect_mr(POLICY, "gitlab.example.org", 123, 42, str(ROOT))
+        with patch.object(reading.Reader, "get", get), self.assertRaises(g.GuardError):
+            collect()
 
 
 if __name__ == "__main__":

@@ -1,14 +1,15 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "operation_id": null,
   "operation": null,
   "target": {
+    "forge": null,
     "host": null,
     "project_id": null,
     "source_project_id": null,
-    "mr_iid": null,
+    "change_number": null,
     "pipeline_project_id": null,
-    "pipeline_id": null,
+    "pipeline_or_run_id": null,
     "job_id": null
   },
   "actor_id": null,

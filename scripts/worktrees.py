@@ -15,9 +15,9 @@ import tempfile
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
-from gitlab_guard import (
-    GLAB_TOKEN_ENV,
+from core import (
     REDIRECT_ENV,
+    TOKEN_ENV,
     GuardError,
     branch,
     json_load,
@@ -29,7 +29,7 @@ from gitlab_guard import (
     utcnow,
 )
 
-VERSION = "1.4.0"
+VERSION = "2.0.0"
 MARKERS = (
     "MERGE_HEAD",
     "CHERRY_PICK_HEAD",
@@ -118,7 +118,7 @@ def atomic_json(path, value, previous_generation=None):
 
 @contextmanager
 def lock(common, key):
-    directory = private_dir(common / "gitlab-workflows-locks")
+    directory = private_dir(common / "git-workflows-locks")
     path = directory / (hashlib.sha256(key.encode()).hexdigest() + ".lock")
     fd = os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
     try:
@@ -843,7 +843,7 @@ class Store:
     def checkpoint_locked(self, m):
         s = self.observe_owned(m)
         clean(s)
-        ref = f"refs/gitlab-workflows/recovery/{m['run_id']}/{m['generation'] + 1}"
+        ref = f"refs/git-workflows/recovery/{m['run_id']}/{m['generation'] + 1}"
         self.begin(m, "checkpoint", pre_oid=s["head_oid"], recovery_ref=ref)
         git(self.repo, "update-ref", ref, s["head_oid"], "0" * len(s["head_oid"]))
         require(
@@ -1009,8 +1009,8 @@ class Store:
         ).hexdigest()
         _, _, base_environment = read_plan(plan)
         effective = process_environment(base_environment)
-        # `run` withholds GitLab tokens from every non-glab child, so the digest does too.
-        for key in GLAB_TOKEN_ENV:
+        # `run` withholds forge tokens from check processes, so the digest does too.
+        for key in TOKEN_ENV:
             effective.pop(key, None)
         environment = digest(effective)
         evidence = {
@@ -1114,7 +1114,7 @@ class Store:
                 "candidate_branch_ref": m["workspace"]["branch_ref"],
                 "evidence": evidence,
                 "next_action": (
-                    "Use the GitLab MR workflow with current remote/source/target checks; "
+                    "Use the change-request workflow with current remote/source/target checks; "
                     "no publication performed."
                 ),
             }

@@ -50,7 +50,7 @@
 
 ## Command contract
 
-- Linux, Python 3.12+, native Git; no glab/network requirement. All commands need --repo ABSOLUTE_WORKTREE_ROOT. Managed commands additionally need --state-dir EXISTING_PRIVATE_DIR --run-id ID --owner ID. IDs: 1–64 ASCII letters/digits/_/-, starting alphanumeric. Run/owner labels coordinate trusted users; they are not authentication.
+- Linux, Python 3.12+, native Git; no gh/glab/network requirement. All commands need --repo ABSOLUTE_WORKTREE_ROOT. Managed commands additionally need --state-dir EXISTING_PRIVATE_DIR --run-id ID --owner ID. IDs: 1–64 ASCII letters/digits/_/-, starting alphanumeric. Run/owner labels coordinate trusted users; they are not authentication.
 
 ## Commands and effects
 
@@ -110,11 +110,11 @@
 
 - Only those object/check keys are allowed. Require 1–32 unique IDs, nonempty argv, 1–120 seconds each and <=600 declared check seconds. No shell strings, interpolation or env-file loading. The explicit environment is trusted executable configuration; keep secrets elsewhere. Git directory/index/object/config-injection overrides block.
 
-- Shared runner removes Git trace/glab debug variables and sets noninteractive Git, no optional locks, no update check, no color, cat pagers and LC_ALL=C. Both execution and fingerprint use this effective environment. Git inspection still uses trusted host Git config, separately hashed.
+- Shared runner removes Git trace and glab debug variables and sets noninteractive Git, gh and glab, no optional locks, no update check, no color, cat pagers and LC_ALL=C. Both execution and fingerprint use this effective environment. Git inspection still uses trusted host Git config, separately hashed.
 - Explicit plans do not change host configuration.
 
 - Contract 2 hashes frozen inputs, candidate commit/tree, exact plan bytes, effective check environment, Git config and Git/Python versions/interpreter. Verify before/ after checks and handover.
-- All effective environment variables participate except `GITLAB_TOKEN`, `GITLAB_ACCESS_TOKEN` and `OAUTH_TOKEN`, which the runner withholds from every non-glab child and the digest therefore excludes (a glab check still receives them). v1.1 passing evidence is stale under contract 2 and needs fresh checks; no migration of results. File outputs/hidden-index flags block passing cleanliness. External service state, tool binary content and test adequacy remain caller responsibilities.
+- All effective environment variables participate except the forge tokens (`GH_TOKEN`, `GITHUB_TOKEN`, `GH_ENTERPRISE_TOKEN`, `GITHUB_ENTERPRISE_TOKEN`, `GITLAB_TOKEN`, `GITLAB_ACCESS_TOKEN`, `OAUTH_TOKEN`, `CI_JOB_TOKEN`, `JOB_TOKEN`), which the runner withholds from every child other than the matching CLI and the digest therefore excludes. File outputs/hidden-index flags block passing cleanliness. External service state, tool binary content and test adequacy remain caller responsibilities.
 
 - Check output cap: 64 KiB stdout+stderr; store stdout hash, exit/reason and explicit not_run for skipped later checks. Git calls: 30 seconds/2 MiB each. Bounds are per command; fingerprint overhead is additional to the declared check-time sum. No automatic retries.
 - Hooks/filters/tests are trusted executable code, not sandboxed.

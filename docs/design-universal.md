@@ -1,6 +1,6 @@
 # Design: one Git skill for GitHub and GitLab
 
-Status: proposed, 2026-12-31. Nothing described here is implemented yet.
+Status: implemented in 2.0.0, 2026-12-31. validation.md records what was checked.
 
 ## Decisions
 
@@ -12,16 +12,17 @@ Status: proposed, 2026-12-31. Nothing described here is implemented yet.
 | Servers | github.com, GitHub Enterprise Server, gitlab.com, self-managed GitLab. |
 | Unchanged | Linux, Python 3.12+, standard library only, portable across agent hosts, no remote writes from helpers. |
 
-Proposed name: `git-workflows`.
+Name: `git-workflows`.
 
 ## Choosing the forge
 
 The skill detects the forge from the repository, so the user doesn't have to say which one it is.
 
 1. Read the fetch and push URLs of the intended remote (`origin` unless stated).
-2. `github.com` means GitHub. `gitlab.com` means GitLab.
-3. For any other host, check which CLI holds a login for that exact host. Exactly one of `gh` or `glab` decides it.
-4. If neither or both do, ask once and record the answer in the private policy file.
+2. `github.com` and `*.ghe.com` mean GitHub. `gitlab.com` means GitLab.
+3. For any other host, a forge declared in the private policy file decides.
+4. Otherwise exactly one of `gh` or `glab` must hold a login for that exact host. The probe withholds token variables.
+5. If neither or both do, ask once and record the answer in the policy file.
 
 Rules:
 
@@ -44,6 +45,7 @@ references/
   gitlab/                the same six files, plus GLQL inside search
 scripts/
   core.py                errors, validators, bounded runner, environment, strict JSON
+  reader.py              read policy, bounded pagination, offline checks
   forge.py               command line: detect, preflight, change-state, offline checks
   forge_github.py        GitHub adapter
   forge_gitlab.py        GitLab adapter
@@ -61,7 +63,7 @@ Both adapters return common fields, plus a `native` object for forge-specific va
 
 | Field | Content |
 | --- | --- |
-| Identity | forge, host, project ID, change number, source project, branches, head and base SHA |
+| Identity | forge, host, project ID, change number, source project, branches, head and target SHA |
 | State | open, closed or merged; draft; merge commit; timestamps |
 | Checks | name, kind, status, raw status, required (true, false or unknown), SHA |
 | Threads | thread ID, comment ID, resolved, author |
@@ -92,20 +94,8 @@ The references and adapters must handle these rather than rename commands. GitHu
 
 Enterprise and self-managed servers lag behind the hosted services. Probe for a feature and report it as unsupported; don't assume the newest CLI flag works.
 
-## Delivery order
+## Choices made during implementation
 
-Each step ends with the test suite passing. The starting point is 253 passing tests.
-
-1. Commit the current files as a baseline.
-2. Rename and restructure, with GitLab behaviour unchanged.
-3. Split the helper into core and GitLab adapter, using the new output shape.
-4. Add detection and the GitHub adapter, with stubbed CLI tests and shared contract tests.
-5. Write the GitHub references, GraphQL assets and the neutral `SKILL.md`.
-6. Refresh the maintainer documents and command inventory.
-7. Validate against disposable repositories on each forge.
-
-## Open points
-
-- Skill name: `git-workflows`, or another.
-- Live validation needs disposable GitHub and GitLab repositories that may be written to. Without an Enterprise Server or self-managed instance, those stay checked against documentation only.
-- Historical material (`docs/history/`, `docs/source-inputs/`, the old reviews and `worktree-source-spec.md`) could be removed after the baseline commit, which keeps it in Git history.
+- `change-state` needs no local clone. Forge CLIs run from `/`, so repository-local CLI configuration cannot redirect them.
+- The target-tip SHA is `target_sha`. GitLab's merge base and GitHub's `base.sha` mean different things, so no common `base_sha` is reported.
+- GitLab reports no required-check list, so `required` and `required_missing` are null there.

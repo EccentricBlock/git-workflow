@@ -1,13 +1,13 @@
-# CI/CD pipelines and jobs
+# GitLab CI/CD pipelines and jobs
 
 ## Contents
 
 - [Identify what ran](#identify-what-ran)
 - [Diagnose and operate](#diagnose-and-operate)
 - [Logs and artifacts](#logs-and-artifacts)
-- [Select and inspect CI](#select-and-inspect-ci)
-- [Author and lint configuration](#author-and-lint-configuration)
-- [Run, retry, cancel and play](#run-retry-cancel-and-play)
+- [Select and inspect](#select-and-inspect)
+- [Author and check configuration](#author-and-check-configuration)
+- [Run, retry, cancel and approve](#run-retry-cancel-and-approve)
 - [Fetch logs and artifacts](#fetch-logs-and-artifacts)
 
 ## Identify what ran
@@ -17,7 +17,7 @@
 - Detached MR pipelines should match source SHA. Merged-result/train pipelines may use a temporary combined commit: establish MR linkage, mode and tested source/ target revisions. merge_request_event alone does not identify the mode. Unknown provenance stays unknown; neither SHA inequality nor green status settles it.
 
 - Match mandatory jobs/rules to policy, including relevant child/downstream bridges. Skipped/manual/allowed-failure jobs require policy assessment; missing required checks block completion. Distinguish current attempts from retry history and all pending/terminal states. Traverse only allowed projects with cycle/time/item bounds.
-- The helper returns bridge metadata; descendants remain unassessed until queried. Collection is bounded but not an atomic server snapshot.
+- The helper returns bridge and downstream metadata; descendants remain unassessed until queried. Collection is bounded but not an atomic server snapshot.
 
 ## Diagnose and operate
 
@@ -45,18 +45,18 @@
 
 - Artifact access requires exact job/revision/name/destination and size scope. Download without execution; inspect entries and decompressed size before extracting into a fresh directory. Reject absolute/traversing paths, links and bombs. Never execute an untrusted artifact merely to diagnose CI.
 
-## Select and inspect CI
+## Select and inspect
 
-- Set `GLAB_NO_PROMPT=1` as in command-reference.md. Do not start the full-screen `ci view` TUI.
+- Set `GLAB_NO_PROMPT=1` as in ../shared/command-conventions.md. Do not start the full-screen `ci view` TUI.
 - `ci status --branch` selects recent branch CI and may fall back to MR CI. Use `ci get --merge-request` for MR selection, then record the exact pipeline ID/project/SHA.
 - `ci get` and JSON status output can exit 0 for a failed pipeline. Parse the status field, then assess mandatory jobs. `manual`, `skipped` and `canceled` are not success.
 - `ci status` JSON wraps `.pipeline`; `ci get` returns the pipeline object. Reject a missing/null status instead of interpreting it as success.
 
 ```bash
-glab ci status --repo "https://$H/group/project" --branch "$BRANCH" --output json > "$RUN/branch-ci.json"
+glab ci status --repo "https://$H/$PROJECT" --branch "$BRANCH" --output json > "$RUN/branch-ci.json"
 jq -er '.pipeline.status | select(type == "string" and length > 0)' "$RUN/branch-ci.json"
-glab ci get --repo "https://$H/group/project" --merge-request "$I" --output json > "$RUN/mr-ci.json"
-glab ci get --repo "https://$H/group/project" --pipeline-id "$Q" --output json > "$RUN/pipeline.json"
+glab ci get --repo "https://$H/$PROJECT" --merge-request "$I" --output json > "$RUN/mr-ci.json"
+glab ci get --repo "https://$H/$PROJECT" --pipeline-id "$Q" --output json > "$RUN/pipeline.json"
 jq -er '.status | select(type == "string" and length > 0)' "$RUN/pipeline.json"
 # CLI/API alternatives; P must be the pipeline's project, including fork cases:
 glab api --hostname "$H" --method GET "projects/$P/pipelines" --raw-field status=failed --raw-field ref="$BRANCH" --field per_page=100 --field page=1
@@ -71,7 +71,7 @@ glab api --hostname "$H" --method GET "projects/$P/jobs/$J"
 - Set a fixed overall poll budget, such as ten reads over at most five minutes through the host scheduler. Repeat the exact `GET pipelines/$Q`, not a moving branch selector. Stop at deadline; report pending/unknown.
 - `--wait` may stop at manual jobs or follow replacement pipelines after cancellation. Avoid it for evidence pinned to one pipeline. Do not combine JSON output with live/wait/compact modes.
 
-## Author and lint configuration
+## Author and check configuration
 
 - Inspect `.gitlab-ci.yml`, included files, `workflow:rules`, job `rules`, `needs`, stages, artifacts/cache and runner/environment requirements before editing.
 - Test MR and branch contexts that the change affects; avoid duplicate push/MR pipelines and missing mandatory jobs.
@@ -84,9 +84,10 @@ glab api --hostname "$H" --method POST "projects/$P/ci/lint" --input "$RUN/lint.
 jq -e '.valid == true and (.errors | length) == 0' "$RUN/lint-result.json"
 ```
 
+- With `dry_run`, GitLab simulates a push pipeline on that ref. A config that only runs for merge requests or the default branch reports that the pipeline did not run; choose the ref to match the context being checked.
 - Remote include resolution can make network requests; inspect include trust first. Confirm dry-run context and supported fields on the deployment.
 
-## Run, retry, cancel and play
+## Run, retry, cancel and approve
 
 - Inspect CI/deployment effects and task authority first. Branch execution targets a ref; verify the returned SHA and actual jobs. A mismatch cannot undo already-started effects.
 - Treat these as separate actions. Reconcile timeouts by pipeline/job IDs, ref/SHA, actor and time before retrying.

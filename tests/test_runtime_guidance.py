@@ -16,10 +16,18 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-import gitlab_guard as guard  # noqa: E402
+import core  # noqa: E402
+import forge  # noqa: E402
 import worktrees  # noqa: E402
 
-RUNTIME = [ROOT / "SKILL.md", *sorted((ROOT / "references").glob("*.md"))]
+REFERENCES = sorted((ROOT / "references").rglob("*.md"))
+RUNTIME = [ROOT / "SKILL.md", *REFERENCES]
+GITHUB = ROOT / "references/github"
+GITLAB = ROOT / "references/gitlab"
+
+
+def lines(path, prefix):
+    return [x for block in fences(path) for x in block.splitlines() if x.startswith(prefix)]
 
 
 def fences(path):
@@ -33,8 +41,31 @@ class GuidanceTests(unittest.TestCase):
 
     def test_all_runtime_references_routed(self):
         text = (ROOT / "SKILL.md").read_text()
-        for path in (ROOT / "references").glob("*.md"):
-            self.assertIn("references/" + path.name, text, path.name)
+        for path in REFERENCES:
+            self.assertIn(path.relative_to(ROOT).as_posix(), text, path)
+
+    def test_forge_references_cover_the_same_operations(self):
+        github = sorted(p.name for p in GITHUB.glob("*.md"))
+        self.assertEqual(github, sorted(p.name for p in GITLAB.glob("*.md")))
+        for name in github:
+            sections = [
+                re.findall(r"^## (.+)$", (folder / name).read_text(), re.M)
+                for folder in (GITHUB, GITLAB)
+            ]
+            # GitLab names its sections identically, so an agent can switch forge by folder.
+            self.assertEqual(sections[0], sections[1], name)
+
+    def test_forge_references_do_not_mix_clis(self):
+        for folder, other in ((GITHUB, "glab "), (GITLAB, "gh ")):
+            for path in folder.glob("*.md"):
+                self.assertEqual(lines(path, other), [], path)
+
+    def test_every_graphql_asset_is_used(self):
+        text = "\n".join(p.read_text() for p in RUNTIME) + "".join(
+            p.read_text() for p in (ROOT / "scripts").glob("*.py")
+        )
+        for asset in (ROOT / "assets/graphql").rglob("*.graphql"):
+            self.assertIn(asset.relative_to(ROOT).as_posix(), text, asset)
 
     def test_relative_links_and_long_reference_navigation(self):
         for path in RUNTIME:
@@ -53,7 +84,7 @@ class GuidanceTests(unittest.TestCase):
                         anchor,
                         [re.sub(r"[^a-z0-9 -]", "", h.lower()).replace(" ", "-") for h in headings],
                     )
-            if path.parent.name == "references" and len(text.splitlines()) > 100:
+            if ROOT / "references" in path.parents and len(text.splitlines()) > 100:
                 self.assertIn("## Contents", text, path.name)
 
     def test_bash_examples_parse_without_execution(self):
@@ -69,7 +100,7 @@ class GuidanceTests(unittest.TestCase):
         class Captured(BaseException):
             pass
 
-        for module in (guard, worktrees):
+        for module in (forge, worktrees):
             captured = []
 
             def stop(parser, *args, _sink=captured, **kwargs):
@@ -106,20 +137,32 @@ class GuidanceTests(unittest.TestCase):
             self.assertEqual(seen, set(choices), module.__name__)
 
     def test_remote_commands_pin_host_or_repo_and_method(self):
-        count = 0
+        counts = {"gh": 0, "glab": 0}
         for path in RUNTIME:
             for block in fences(path):
                 for line in block.splitlines():
-                    if not line.startswith("glab "):
-                        continue
-                    argv = shlex.split(line)
-                    if argv[1] == "api":
-                        self.assertIn("--hostname", argv, (path, line))
-                        self.assertIn("--method", argv, (path, line))
-                        count += 1
-                    elif argv[1] in ("mr", "ci", "work-items", "issue"):
-                        self.assertIn("--repo", argv, (path, line))
-        self.assertGreater(count, 75)
+                    for cli in counts:
+                        match = re.search(rf"(?:^|\$\(){cli} (\S+)", line)
+                        if not match:
+                            continue
+                        command = match.group(1)
+                        if command == "api":
+                            self.assertIn("--hostname", line, (path, line))
+                            if "--jq .id)" not in line:
+                                self.assertIn("--method", line, (path, line))
+                            counts[cli] += 1
+                        elif command in (
+                            "pr",
+                            "ci",
+                            "mr",
+                            "work-items",
+                            "issue",
+                            "run",
+                            "workflow",
+                        ):
+                            self.assertIn("--repo", line, (path, line))
+        self.assertGreater(counts["glab"], 75)
+        self.assertGreater(counts["gh"], 75)
 
     def test_no_invented_train_delete_or_glql_write(self):
         runtime = "\n".join(p.read_text() for p in RUNTIME)
@@ -130,7 +173,7 @@ class GuidanceTests(unittest.TestCase):
         self.assertIn("work-item-update.graphql", runtime)
 
     def test_template_required_optional_and_no_old_copy(self):
-        text = (ROOT / "template/MERGE_REQUEST.md").read_text()
+        text = (ROOT / "template/CHANGE_REQUEST.md").read_text()
         for heading in ("## Why", "## Changes", "## Validation"):
             self.assertIn(heading, text)
         self.assertIn("Optional:", text)
@@ -143,7 +186,7 @@ class GuidanceTests(unittest.TestCase):
             path.write_text(literal)
             command = next(
                 line
-                for block in fences(ROOT / "references/command-reference.md")
+                for block in fences(ROOT / "references/shared/command-conventions.md")
                 for line in block.splitlines()
                 if line.startswith("jq -n --rawfile body")
             )
@@ -172,7 +215,7 @@ class GuidanceTests(unittest.TestCase):
             }
             commands = [
                 line
-                for block in fences(ROOT / "references/work-items.md")
+                for block in fences(GITLAB / "work-items.md")
                 for line in block.splitlines()
                 if line.startswith("jq -n --rawfile query") and "--slurpfile" not in line
             ]
@@ -198,7 +241,7 @@ class GuidanceTests(unittest.TestCase):
             )
 
     def test_response_checks_reject_errors_null_and_missing_results(self):
-        doc = ROOT / "references/work-items.md"
+        doc = GITLAB / "work-items.md"
         lines = [
             line
             for block in fences(doc)
@@ -237,7 +280,7 @@ class GuidanceTests(unittest.TestCase):
     def test_work_item_identity_check_rejects_wrong_namespace_or_type(self):
         line = next(
             line
-            for block in fences(ROOT / "references/work-items.md")
+            for block in fences(GITLAB / "work-items.md")
             for line in block.splitlines()
             if line.startswith("jq -e --arg path")
         )
@@ -299,7 +342,7 @@ class GuidanceTests(unittest.TestCase):
     def test_type_selection_rejects_missing_and_ambiguous_types(self):
         line = next(
             line
-            for block in fences(ROOT / "references/work-items.md")
+            for block in fences(GITLAB / "work-items.md")
             for line in block.splitlines()
             if line.startswith("TYPE_ID=")
         )
@@ -317,7 +360,7 @@ class GuidanceTests(unittest.TestCase):
     def test_glql_success_is_not_inferred_from_http_success(self):
         line = next(
             line
-            for block in fences(ROOT / "references/glql.md")
+            for block in fences(GITLAB / "search.md")
             for line in block.splitlines()
             if line.startswith("jq -e ")
         )
@@ -343,7 +386,7 @@ class GuidanceTests(unittest.TestCase):
         for field in ("pipeline.status", "status"):
             line = next(
                 line
-                for block in fences(ROOT / "references/pipelines.md")
+                for block in fences(GITLAB / "ci.md")
                 for line in block.splitlines()
                 if line.startswith("jq -er ") and "'." + field + " " in line
             )
@@ -365,52 +408,124 @@ class GuidanceTests(unittest.TestCase):
                     self.assertEqual(r.stdout.strip(), "failed")
 
 
+class GitHubGuidance(unittest.TestCase):
+    def jq(self, expression, payload, mode="-e"):
+        return subprocess.run(
+            ["jq", mode, expression], input=json.dumps(payload), text=True, capture_output=True
+        )
+
+    def expression(self, name, start, needle):
+        line = next(x for x in lines(GITHUB / name, start) if needle in x)
+        return shlex.split(line)[2]
+
+    def test_graphql_payloads_carry_values_as_variables(self):
+        literal = '"} mutation { delete } $(touch SHOULD_NOT_EXIST)'
+        with tempfile.TemporaryDirectory() as d:
+            env = {
+                **os.environ,
+                "RUN": d,
+                "SKILL": str(ROOT),
+                "R": "owner/repo",
+                "I": "7",
+                "THREAD_ID": literal,
+                "PR_NODE_ID": literal,
+                "HEAD_OID": "a" * 40,
+            }
+            commands = [
+                x
+                for name in ("review.md", "change-requests.md")
+                for x in lines(GITHUB / name, "jq -n --rawfile query")
+            ]
+            for command in commands:
+                r = subprocess.run(
+                    ["bash", "-eu", "-c", command], env=env, cwd=d, capture_output=True
+                )
+                self.assertEqual(r.returncode, 0, (command, r.stderr))
+            payloads = [json.loads(p.read_text()) for p in Path(d).glob("*.json")]
+            self.assertEqual(len(payloads), len(commands))
+            for payload in payloads:
+                self.assertNotIn("SHOULD_NOT_EXIST", payload["query"])
+            resolve = json.loads((Path(d) / "resolve.json").read_text())
+            self.assertEqual(resolve["variables"], {"threadId": literal})
+            threads = json.loads((Path(d) / "threads-request.json").read_text())
+            self.assertEqual(threads["variables"], {"owner": "owner", "name": "repo", "number": 7})
+            self.assertFalse((Path(d) / "SHOULD_NOT_EXIST").exists())
+
+    def test_mutation_checks_reject_errors_and_unchanged_state(self):
+        for field, resolved in (("resolveReviewThread", True), ("unresolveReviewThread", False)):
+            expr = self.expression("review.md", "jq -e '(.errors", "." + field + ".")
+            good = {"data": {field: {"thread": {"isResolved": resolved}}}}
+            for payload, ok in (
+                (good, True),
+                ({**good, "errors": [{"message": "denied"}]}, False),
+                ({"data": {field: None}}, False),
+                ({"data": {field: {"thread": {"isResolved": not resolved}}}}, False),
+            ):
+                self.assertEqual(self.jq(expr, payload).returncode == 0, ok, (field, payload))
+
+    def test_empty_checks_and_incomplete_search_are_not_success(self):
+        expr = self.expression("ci.md", "jq -er", "check_runs")
+        self.assertNotEqual(self.jq(expr, {"check_runs": []}, "-er").returncode, 0)
+        self.assertEqual(self.jq(expr, {"check_runs": [{"name": "t"}]}, "-er").returncode, 0)
+        expr = self.expression("search.md", "jq -e", "incomplete_results")
+        self.assertEqual(self.jq(expr, {"incomplete_results": False, "items": []}).returncode, 0)
+        self.assertNotEqual(self.jq(expr, {"incomplete_results": True, "items": []}).returncode, 0)
+
+    def test_issue_check_rejects_a_pull_request(self):
+        expr = self.expression("work-items.md", "jq -e", "pull_request")
+        self.assertEqual(self.jq(expr, {"number": 1}).returncode, 0)
+        self.assertNotEqual(self.jq(expr, {"number": 1, "pull_request": {}}).returncode, 0)
+
+
 class RuntimeChanges(unittest.TestCase):
     def test_noninteractive_glab_overrides_host_and_explicit_environment(self):
         with patch.dict(os.environ, {"GLAB_NO_PROMPT": "0"}):
-            self.assertEqual(guard.process_environment()["GLAB_NO_PROMPT"], "1")
+            self.assertEqual(core.process_environment()["GLAB_NO_PROMPT"], "1")
         base = {"GLAB_NO_PROMPT": "0", "APP_MODE": "test"}
-        self.assertEqual(guard.process_environment(base)["GLAB_NO_PROMPT"], "1")
+        self.assertEqual(core.process_environment(base)["GLAB_NO_PROMPT"], "1")
         self.assertEqual(base, {"GLAB_NO_PROMPT": "0", "APP_MODE": "test"})
-        raw = guard.run(
+        raw = core.run(
             [sys.executable, "-c", 'import os;print(os.environ["GLAB_NO_PROMPT"])'],
             str(ROOT),
             environment=base,
         )
         self.assertEqual(raw.strip(), b"1")
 
-    def test_installer_requires_jq_for_remote_but_not_local(self):
-        with tempfile.TemporaryDirectory() as d:
-            for name in ("python3", "git", "glab"):
-                p = Path(d) / name
-                p.write_text("#!/bin/sh\nexit 0\n")
-                p.chmod(0o700)
-            for mode, expected in (("--check", 2), ("--check-local", 0)):
-                r = subprocess.run(
-                    ["/bin/bash", str(ROOT / "scripts/install.sh"), mode],
-                    env={"PATH": d},
-                    capture_output=True,
-                )
-                self.assertEqual(r.returncode, expected, r.stderr)
-                if mode == "--check":
-                    self.assertIn(b"Missing dependency: jq", r.stderr)
-            p = Path(d) / "jq"
-            p.write_text("#!/bin/sh\nexit 0\n")
-            p.chmod(0o700)
-            r = subprocess.run(
-                ["/bin/bash", str(ROOT / "scripts/install.sh"), "--check"],
-                env={"PATH": d},
+    def test_installer_requires_the_selected_cli_and_jq_only_for_remote(self):
+        def install(directory, *arguments):
+            return subprocess.run(
+                ["/bin/bash", str(ROOT / "scripts/install.sh"), *arguments],
+                env={"PATH": directory},
                 capture_output=True,
             )
-            self.assertEqual(r.returncode, 0, r.stderr)
+
+        def stub(directory, name):
+            p = Path(directory) / name
+            p.write_text("#!/bin/sh\nexit 0\n")
+            p.chmod(0o700)
+
+        for forge_name, cli in (("github", "gh"), ("gitlab", "glab")):
+            with tempfile.TemporaryDirectory() as d:
+                stub(d, "python3")
+                stub(d, "git")
+                self.assertEqual(install(d, "--check-local").returncode, 0)
+                stub(d, cli)
+                r = install(d, "--check", forge_name)
+                self.assertEqual(r.returncode, 2, r.stderr)
+                self.assertIn(b"Missing dependency: jq", r.stderr)
+                stub(d, "jq")
+                r = install(d, "--check", forge_name)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                for bad in (["--check"], ["--check", "bitbucket"], ["--check-local", "github"]):
+                    self.assertEqual(install(d, *bad).returncode, 2, bad)
 
     def test_offline_help_points_to_runtime_reference(self):
         r = subprocess.run(
-            [sys.executable, "-B", str(ROOT / "scripts/gitlab_guard.py"), "--help"],
+            [sys.executable, "-B", str(ROOT / "scripts/forge.py"), "--help"],
             capture_output=True,
         )
         self.assertEqual(r.returncode, 0)
-        self.assertIn(b"references/helper-contracts.md", r.stdout)
+        self.assertIn(b"references/shared/helper-contracts.md", r.stdout)
         self.assertNotIn(b"docs/", r.stdout)
 
 

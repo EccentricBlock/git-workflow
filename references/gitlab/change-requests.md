@@ -1,4 +1,4 @@
-# Merge request lifecycle
+# GitLab merge request lifecycle
 
 ## Contents
 
@@ -7,13 +7,14 @@
 - [Approval and merge](#approval-and-merge)
 - [Read and create commands](#read-and-create-commands)
 - [Modify and state commands](#modify-and-state-commands)
-- [Approval, rebase and integration commands](#approval-rebase-and-integration-commands)
+- [Review and merge commands](#review-and-merge-commands)
+- [Merge queue commands](#merge-queue-commands)
 
-- Read the action contract before writes. Bind target project + MR IID, source project/branch/SHA and target branch/revision; do not use the global MR ID as IID.
+- Read ../shared/reliability-and-security.md before writes. Bind target project + MR IID, source project/branch/SHA and target branch/revision; do not use the global MR ID as IID.
 
 ## Inspect
 
-- Read state/draft, diff refs, author/reviewers, merge status, approval rules/state, blocking discussions and exact pipeline. mr-state provides bounded metadata with merge_readiness not_evaluated; it is not an atomic cross-resource snapshot.
+- Read state/draft, diff refs, author/reviewers, merge status, approval rules/state, blocking discussions and exact pipeline. `change-state` provides bounded metadata with merge_readiness not_evaluated; it is not an atomic cross-resource snapshot.
 - Deleted/inaccessible sources, incomplete diffs or unavailable policy block complete assessment. checking/unchecked/preparing or unknown merge states need bounded requery. Never infer readiness from stale has_conflicts=false.
 
 ## Create or update
@@ -43,7 +44,7 @@
 
 ## Read and create commands
 
-- Use command-reference.md for private files, bounds and verified variables.
+- Use ../shared/command-conventions.md for private files, bounds and verified variables.
 - Prefer the repository's required `.gitlab/merge_request_templates/` template. Otherwise copy the bundled template, fill required sections, include applicable optional sections and remove instructions.
 - Keep source project `SOURCE_P` distinct from target `P`. `I` is the IID returned in the target project.
 
@@ -53,7 +54,7 @@ glab api --hostname "$H" --method GET "projects/$P/merge_requests/$I" > "$RUN/mr
 glab api --hostname "$H" --method GET "projects/$P/merge_requests/$I/versions" --field per_page=100 --field page=1
 glab api --hostname "$H" --method GET "projects/$P/merge_requests/$I/versions/$VERSION_ID"
 glab api --hostname "$H" --method GET "projects/$P/merge_requests/$I/diffs" --field per_page=100 --field page=1
-cp "$SKILL/template/MERGE_REQUEST.md" "$RUN/mr-description.md"
+cp "$SKILL/template/CHANGE_REQUEST.md" "$RUN/mr-description.md"
 # Edit/review the copied file before constructing the request:
 jq -n --arg source "$SOURCE_BRANCH" --arg target "$TARGET_BRANCH" --argjson target_id "$P" --arg title 'Draft: Reject expired tokens' --rawfile description "$RUN/mr-description.md" '{source_branch:$source,target_branch:$target,target_project_id:$target_id,title:$title,description:$description}' > "$RUN/create-mr.json"
 glab api --hostname "$H" --method POST "projects/$SOURCE_P/merge_requests" --input "$RUN/create-mr.json" > "$RUN/created-mr.json"
@@ -63,7 +64,7 @@ glab api --hostname "$H" --method POST "projects/$SOURCE_P/merge_requests" --inp
 - CLI alternative for a published source branch, after verifying installed support and exact repositories:
 
 ```bash
-glab mr create --repo "https://$H/upstream/project" --head "https://$H/fork/project" --source-branch "$SOURCE_BRANCH" --target-branch "$TARGET_BRANCH" --title 'Reject expired tokens' --description-file "$RUN/mr-description.md" --draft --push=false --yes
+glab mr create --repo "https://$H/$PROJECT" --head "https://$H/$SOURCE_PROJECT" --source-branch "$SOURCE_BRANCH" --target-branch "$TARGET_BRANCH" --title 'Reject expired tokens' --description-file "$RUN/mr-description.md" --draft --push=false --yes
 ```
 
 - Do not add `--push` or `--fill` as a convenience: publication has its own identity/ref checks.
@@ -91,7 +92,7 @@ glab api --hostname "$H" --method GET "projects/$P/merge_requests/$I"
 glab api --hostname "$H" --method DELETE "projects/$P/merge_requests/$I"
 ```
 
-## Approval, rebase and integration commands
+## Review and merge commands
 
 ```bash
 glab api --hostname "$H" --method GET "projects/$P/merge_requests/$I/approval_rules"
@@ -116,6 +117,8 @@ glab api --hostname "$H" --method PUT "projects/$P/merge_requests/$I/merge" --in
 glab api --hostname "$H" --method POST "projects/$P/merge_requests/$I/cancel_merge_when_pipeline_succeeds"
 glab api --hostname "$H" --method GET "projects/$P/merge_requests/$I"
 ```
+
+## Merge queue commands
 
 - For projects requiring merge trains, use the train workflow below instead of bypassing it. Verify deployment support and project train policy first.
 
